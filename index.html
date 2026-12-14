@@ -432,7 +432,7 @@ if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.clo
 function aviso(el, t, tipo) { const m = $(el); m.textContent = t; m.className = 'msg ' + (tipo || 'info'); }
 function limpa(el) { $(el).className = 'msg'; $(el).textContent = ''; }
 /* Endereço da central (URL do app da Web, terminada em /exec). Usado quando a página está hospedada fora do Google. */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxFTlzVlibxX77uB2hcHcnJh4NilWoZUgJXQ8OmIVPT-_0wK6QyJBCQ1pg_ruGHoSWR/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzu9shU5yqUTIDf3jNgfmjgQQzJpobFN1f7oAfwC6absiUITNInW0gg725Nz5qETi47/exec';
 function run(fn, args, ok, erro) {
   if (window.google && google.script && google.script.run) {
     google.script.run.withSuccessHandler(ok).withFailureHandler(e => erro(String(e && e.message || e).replace(/^Exception:\s*/, '')))[fn](...args);
