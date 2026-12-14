@@ -352,7 +352,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
   <button class="btn acc" id="mOk"><span>Continuar</span></button>
  </div>
 </div>
-<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema v7 · operações e caçadas</div></footer>
+<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema v7.1 · operações e caçadas</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -440,9 +440,15 @@ function run(fn, args, ok, erro) {
   }
   // Sem cookies do Google: evita o erro de várias contas conectadas no navegador.
   fetch(API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(j => j.ok ? ok(j.dados) : erro(j.erro || 'Erro na central.'))
-    .catch(() => erro('Sem conexão com a central da BHWK. Verifique a internet e tente de novo.'));
+    .then(r => r.text().then(t => {
+      let j = null; try { j = JSON.parse(t); } catch (e) {}
+      if (j && typeof j.ok === 'boolean') return j.ok ? ok(j.dados) : erro(j.erro || 'Erro na central.');
+      if (/doPost/i.test(t)) return erro('A central está na versão antiga. Cole o Code.gs v7 no Apps Script e publique uma Nova versão na mesma implantação.');
+      if (r.status === 404 || /não foi possível abrir|unable to open|not found/i.test(t)) return erro('Endereço da central não encontrado (HTTP ' + r.status + '). Confira a linha API_URL do index.html: ela precisa ser a URL do app da Web, terminada em /exec.');
+      if (/accounts\.google|ServiceLogin|signin/i.test(t)) return erro('A central pediu login do Google. Em Gerenciar implantações, "Quem pode acessar" precisa ser "Qualquer pessoa".');
+      erro('A central respondeu algo inesperado (HTTP ' + r.status + '). Publique de novo a Nova versão e tente outra vez.');
+    }))
+    .catch(e => erro('Não consegui falar com a central (' + (e && e.message || 'falha de rede') + '). Se usar Brave, desligue o Shields para este site e tente de novo.'));
 }
 function guardar(c, lembrar) {
   try { sessionStorage.setItem(ARM, JSON.stringify(c)); if (lembrar) localStorage.setItem(ARM, JSON.stringify(c)); else localStorage.removeItem(ARM); } catch (e) {}
