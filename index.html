@@ -205,6 +205,13 @@ select{padding-right:36px;text-overflow:ellipsis;white-space:nowrap;overflow:hid
 .lcad{display:block;margin:14px auto 0;text-align:center}
 .chave{margin:12px 0;padding:12px;border:2px dashed var(--acc);border-radius:8px;text-align:center;font:400 30px/1 'Bebas Neue',Anton,sans-serif;letter-spacing:.08em;user-select:all;word-break:break-all}
 .malvos{display:grid;gap:8px}
+tr.alt td{color:var(--mute)}
+tr.alt td.xp .riscado{text-decoration:line-through}
+td.xp small{display:block;font:500 11px/1.4 Montserrat,sans-serif;letter-spacing:0;color:var(--mute);text-align:right;margin-top:4px;max-width:200px;margin-left:auto}
+.selo.alt{border-color:#e5484d;color:#e5484d;margin-top:4px}
+.altbox{margin-top:6px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-decoration:none}
+.altbox input{min-width:180px;font-size:13px;padding:6px 8px}
+.altbox .btn{min-height:32px;padding:2px 12px}
 .missao.desafio{border-color:var(--acc);border-width:2px}
 .entrega{margin:4px 0 10px;font-size:13px;color:var(--mute)}
 .entrega a{color:var(--acc);font-weight:600}
@@ -492,7 +499,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
   <button class="btn acc" id="mOk"><span>Continuar</span></button>
  </div>
 </div>
-<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema v10.4 · Monster Hunter World e Wilds</div></footer>
+<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema v10.5 · Monster Hunter World e Wilds</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -795,6 +802,7 @@ function desenhar(r) {
     sem.append('Caçadas nesta semana (segunda a domingo): ', b);
     if (f.semana.n >= f.semana.limite) sem.append(' · limite atingido, volta na segunda');
     if (f.fimDeSemana) { const s = document.createElement('span'); s.className = 'fds'; s.textContent = 'Bônus de fim de semana ativo: +' + fmt(f.bonusFds) + ' EXP em cada caçada'; sem.append(s); }
+  if (f.alterados) { const a = document.createElement('span'); a.className = 'fds'; a.style.color = '#e5484d'; a.textContent = f.alterados + (f.alterados > 1 ? ' relatórios marcados' : ' relatório marcado') + ' como ALTERADO pelo comando neste ciclo. Veja no Histórico.'; sem.append(a); }
   }
   const ul = $('promos'); ul.textContent = '';
   const pr = k.promocoes || [];
@@ -1098,6 +1106,34 @@ function carregarHistorico(nome) {
   aviso('hMsg', 'Carregando histórico…');
   run('obterHistorico', [cred, nome], h => { hist = h; mostrarHistorico(); }, m => aviso('hMsg', m, 'err'));
 }
+/* Comando: marcar relatório como alterado (EXP sai) ou desfazer. */
+function acaoAlterado(i) {
+  const box = document.createElement('div'); box.className = 'altbox';
+  const recarrega = h => { hist = h; mostrarHistorico(); };
+  if (i.alterado) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = 'Desfazer';
+    b.addEventListener('click', () => {
+      if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Clique de novo para devolver o EXP'; return; }
+      b.disabled = true; run('desfazerAlterado', [cred, i.ref], h => { recarrega(h); aviso('hMsg', 'Marcação desfeita. O EXP voltou para ' + h.operador + '.', 'ok'); }, e => { b.disabled = false; aviso('hMsg', e, 'err'); });
+    });
+    box.append(b); return box;
+  }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = 'Marcar como alterado';
+  b.addEventListener('click', () => {
+    b.remove();
+    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 200; inp.placeholder = 'Motivo (ex.: print editado)';
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn acc'; ok.innerHTML = '<span>Confirmar</span>';
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'lnk'; no.textContent = 'Cancelar';
+    no.addEventListener('click', () => mostrarHistorico());
+    ok.addEventListener('click', () => {
+      ok.disabled = true;
+      run('marcarAlterado', [cred, i.ref, inp.value], h => { recarrega(h); aviso('hMsg', 'Relatório marcado como alterado. ' + fmt(i.exp) + ' EXP removidos de ' + h.operador + '.', 'ok'); },
+        e => { ok.disabled = false; aviso('hMsg', e, 'err'); });
+    });
+    box.append(inp, ok, no); inp.focus();
+  });
+  box.append(b); return box;
+}
 function mostrarHistorico() {
   const h = hist; if (!h) return;
   const sel = $('hOp');
@@ -1115,6 +1151,7 @@ function mostrarHistorico() {
   const itens = h.itens.filter(i => !filtro || i.jogo === filtro);
   $('hMsg').className = 'msg';
   if (!itens.length) { aviso('hMsg', 'Nenhum relatório encontrado para ' + h.operador + '.', 'info'); return; }
+  if (!h.comandante && r.alterados) aviso('hMsg', r.alterados + (r.alterados > 1 ? ' relatórios seus foram marcados' : ' relatório seu foi marcado') + ' como ALTERADO pelo comando. O EXP desses relatórios foi removido.', 'err');
   for (const i of itens) {
     const tr = document.createElement('tr'), mh = i.jogo === 'MH WILDS' || i.jogo === 'MH WORLD';
     const td = (txt, cls, sub) => { const c = document.createElement('td'); if (cls) c.className = cls; c.append(txt); if (sub) { const s = document.createElement('small'); s.textContent = sub; c.append(s); } tr.append(c); return c; };
@@ -1130,7 +1167,15 @@ function mostrarHistorico() {
     td(((i.rank || '') + ' ' + (i.nivel || '')).trim() || '—', 'num');
     td(i.baixas == null ? '—' : (mh ? i.baixas + '/3' : String(i.baixas)), 'num');
     td(i.nota || '—');
-    td(fmt(i.exp), 'xp');
+    const num = document.createElement('span'); num.className = 'riscado'; num.textContent = fmt(i.alterado ? i.expAnulada : i.exp);
+    const cx = td(num, 'xp');
+    if (i.alterado) {
+      tr.classList.add('alt');
+      const s = document.createElement('span'); s.className = 'selo alt'; s.textContent = 'ALTERADO';
+      const sm = document.createElement('small'); sm.textContent = 'EXP removido (agora 0)' + (i.motivo ? ' · ' + i.motivo : '');
+      const c3 = tr.children[2]; c3.append(document.createElement('br'), s); cx.append(sm);
+    }
+    if (i.ref) cx.append(acaoAlterado(i));
     corpo.append(tr);
   }
 }
