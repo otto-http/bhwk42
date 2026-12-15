@@ -204,6 +204,7 @@ select{padding-right:36px;text-overflow:ellipsis;white-space:nowrap;overflow:hid
 .semana .fds{display:block;margin-top:6px;color:var(--acc);font-weight:700}
 .lcad{display:block;margin:14px auto 0;text-align:center}
 .chave{margin:12px 0;padding:12px;border:2px dashed var(--acc);border-radius:8px;text-align:center;font:400 30px/1 'Bebas Neue',Anton,sans-serif;letter-spacing:.08em;user-select:all;word-break:break-all}
+.malvos{display:grid;gap:8px}
 .missao.desafio{border-color:var(--acc);border-width:2px}
 .entrega{margin:4px 0 10px;font-size:13px;color:var(--mute)}
 .entrega a{color:var(--acc);font-weight:600}
@@ -404,7 +405,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
   </div>
   <section class="box"><span class="tag"><svg class="i"><use href="#i-radio"/></svg>Últimas promoções</span><ul class="promos" id="promos"></ul></section>
   <section class="box"><span class="tag"><svg class="i"><use href="#i-caveira"/></svg>Monstros abatidos no ciclo</span>
-   <div class="mtot"><svg class="i"><use href="#i-caveira"/></svg><div><b id="mgTot">0</b><span>Caçadas concluídas pela guild</span></div></div>
+   <div class="mtot"><svg class="i"><use href="#i-caveira"/></svg><div><b id="mgTot">0</b><span>Monstros abatidos pela guild</span></div></div>
    <ul class="mlist" id="mgLista"></ul>
   </section>
  </div>
@@ -445,9 +446,12 @@ ol li .ic svg{width:26px;height:32px;display:block}
    <form id="fMis" autocomplete="off">
     <label for="mTitulo">Título</label><input id="mTitulo" maxlength="80" required placeholder="Ex.: Caça ao Rei Escarlate">
     <label for="mDesc">Descrição</label><textarea id="mDesc" maxlength="400" placeholder="Instruções para a guild (opcional)"></textarea>
-    <div class="duo"><div><label for="mLocal">Local</label><select id="mLocal"></select></div><div><label for="mAlvo">Alvo</label><select id="mAlvo"></select></div></div>
+    <div class="duo"><div><label for="mLocal">Local</label><select id="mLocal"></select></div><div><label for="mModal">Modalidade</label><select id="mModal"></select></div></div>
+    <label>Monstros (até 5)</label>
+    <div id="mAlvos" class="malvos"><select id="mAlvo" aria-label="Monstro 1"></select></div>
+    <button type="button" class="lnk" id="bMaisAlvo" style="margin-top:8px">Adicionar outro monstro</button>
     <div class="duo"><div><label for="mClassif">Classificação mínima</label><select id="mClassif"></select></div><div><label for="mPorte">Porte</label><select id="mPorte"></select></div></div>
-    <div class="duo"><div><label for="mNivel">Nível da caçada</label><select id="mNivel"></select></div><div><label for="mModal">Modalidade</label><select id="mModal"></select></div></div>
+    <label for="mNivel">Nível da caçada</label><select id="mNivel"></select>
     <div class="duo"><div><label for="mPrazo">Prazo</label><input id="mPrazo" type="date"></div><div><label for="mBonus">Bônus de EXP</label><input id="mBonus" type="number" min="0" max="5000" step="5" value="0"></div></div>
     <button class="btn acc full" id="bMis" type="submit" style="margin-top:18px"><span>Publicar missão</span></button>
     <div class="msg" id="mMsgN" role="status"></div>
@@ -488,7 +492,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
   <button class="btn acc" id="mOk"><span>Continuar</span></button>
  </div>
 </div>
-<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema v10.2 · Monster Hunter World e Wilds</div></footer>
+<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema v10.4 · Monster Hunter World e Wilds</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -557,7 +561,7 @@ function insignia(rank, nivel, px) {
 }
 
 /* Campos conhecidos (referência). A página envia todos os campos do PDF e o servidor decide o que usar. */
-const CAMPOS = ['titulo_operacao','tipo_operacao','numero_operacao','inicio_dia','inicio_mes','inicio_ano','inicio_hora','inicio_minuto','inicio_periodo','area_provincia','conclusao_dia','conclusao_mes','conclusao_ano','conclusao_hora','conclusao_minuto','conclusao_periodo','baixas_operacao','rank_operador','nivel_rank','assinatura_chefe_operacao','res_exp_total','local_cacada','alvo_cacada','classificacao_cacada','porte_cacada','nivel_cacada','modalidade_cacada'];
+const CAMPOS = ['titulo_operacao','tipo_operacao','numero_operacao','inicio_dia','inicio_mes','inicio_ano','inicio_hora','inicio_minuto','inicio_periodo','area_provincia','conclusao_dia','conclusao_mes','conclusao_ano','conclusao_hora','conclusao_minuto','conclusao_periodo','baixas_operacao','rank_operador','nivel_rank','assinatura_chefe_operacao','res_exp_total','local_cacada','alvo_cacada','classificacao_cacada','porte_cacada','nivel_cacada','modalidade_cacada','tempo_cacada','alvo_2','porte_2','alvo_3','porte_3','alvo_4','porte_4','alvo_5','porte_5'];
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n || 0).toLocaleString('pt-BR');
 const icone = n => '<svg class="i"><use href="#i-' + n + '"/></svg>';
@@ -675,7 +679,7 @@ function sair() {
   clearInterval(timer); cred = null;
   try { sessionStorage.removeItem(ARM); localStorage.removeItem(ARM); } catch (e) {}
   $('app').classList.add('hide'); $('login').classList.remove('hide'); $('lChave').value = '';
-  clearInterval(feedTimer); opcoesMis = null; for (const s of ['mLocal','mAlvo','mClassif','mPorte','mNivel','mModal']) $(s).textContent = '';
+  clearInterval(feedTimer); opcoesMis = null; for (const s of ['mLocal','mAlvo','mClassif','mPorte','mNivel','mModal']) $(s).textContent = ''; resetAlvos();
   hist = null; $('cmdBox').classList.add('hide'); $('hOp').textContent = ''; $('hOpBox').classList.add('hide'); $('hCorpo').textContent = ''; aba('painel');
 }
 $('bSair').addEventListener('click', sair);
@@ -711,7 +715,7 @@ function mostrarPrevia(r) {
   const semPrint = r.exigePrint && !printSel;
   $('bEnviar').disabled = prob.length > 0 || outro || semPrint;
   if (outro) aviso('msg', 'Este relatório está assinado por ' + r.operador + '. Você só pode enviar relatórios assinados por você.', 'err');
-  else if (prob.length) aviso('msg', 'Complete no PDF antes de enviar: ' + prob.join(', ') + '.', 'err');
+  else if (prob.length) aviso('msg', 'Confira no PDF antes de enviar: ' + prob.join(', ') + '.', 'err');
   else if (semPrint) aviso('msg', 'Relatório lido. Anexe o print do final para liberar o envio.', 'info');
   else if (r.patenteDifere) aviso('msg', 'O PDF informa ' + ((r.rankPdf || '') + ' ' + (r.nivelPdf || '')).trim() + ', mas sua patente oficial é ' + r.rank + ' ' + r.nivel + '. O cálculo usa a patente oficial.', 'info');
   else if (r.expPdf != null && r.expPdf !== r.total) aviso('msg', 'O PDF mostra ' + r.expPdf + ' EXP, mas o cálculo oficial deu ' + r.total + '. Vale o cálculo oficial.', 'err');
@@ -943,6 +947,7 @@ function mostrarMissoes(d) {
   if (d.opcoes && !opcoesMis) {
     opcoesMis = d.opcoes;
     opcoes('mLocal', d.opcoes.locais, 'Qualquer local'); opcoes('mAlvo', d.opcoes.alvos, 'Qualquer monstro');
+    $('mAlvos').dataset.max = d.opcoes.maxMonstros || 5;
     opcoes('mClassif', d.opcoes.classif, 'Qualquer'); opcoes('mPorte', d.opcoes.porte, 'Qualquer porte');
     opcoes('mNivel', d.opcoes.nivel, 'Qualquer nível'); opcoes('mModal', d.opcoes.modalidade, 'Solo ou em equipe');
   }
@@ -952,14 +957,22 @@ function mostrarMissoes(d) {
     for (const m of lista) box.append(cartaoMissao(m, d.comandante));
   }
 }
+/* Missão com vários monstros: cada "Adicionar outro monstro" abre mais um seletor (até 5). */
+function resetAlvos() { for (const x of [...$('mAlvos').querySelectorAll('select')].slice(1)) x.remove(); $('bMaisAlvo').classList.remove('hide'); }
+$('bMaisAlvo').addEventListener('click', () => {
+  const box = $('mAlvos'), n = box.querySelectorAll('select').length, max = Number(box.dataset.max) || 5;
+  if (n >= max) return;
+  const s = $('mAlvo').cloneNode(true); s.removeAttribute('id'); s.value = ''; s.setAttribute('aria-label', 'Monstro ' + (n + 1)); box.append(s);
+  if (n + 1 >= max) $('bMaisAlvo').classList.add('hide');
+});
 $('fMis').addEventListener('submit', e => {
   e.preventDefault();
-  const m = { titulo: $('mTitulo').value, descricao: $('mDesc').value, local: $('mLocal').value, alvo: $('mAlvo').value, classif: $('mClassif').value,
+  const m = { titulo: $('mTitulo').value, descricao: $('mDesc').value, local: $('mLocal').value, alvos: [...$('mAlvos').querySelectorAll('select')].map(x => x.value).filter(Boolean), classif: $('mClassif').value,
     porte: $('mPorte').value, nivelCacada: $('mNivel').value, modalidade: $('mModal').value, prazo: $('mPrazo').value, bonus: $('mBonus').value };
   $('bMis').disabled = true; aviso('mMsgN', 'Publicando…');
   run('criarMissao', [cred, m], d => {
     $('bMis').disabled = false; aviso('mMsgN', 'Missão publicada no quadro.', 'ok');
-    $('fMis').reset(); mostrarMissoes(d);
+    $('fMis').reset(); resetAlvos(); mostrarMissoes(d);
   }, er => { $('bMis').disabled = false; aviso('mMsgN', er, 'err'); });
 });
 
