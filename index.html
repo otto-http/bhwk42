@@ -197,9 +197,18 @@ select{padding-right:36px;text-overflow:ellipsis;white-space:nowrap;overflow:hid
 .sos.ok .sostag{background:var(--line);color:var(--ink)}
 .sosrod{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--mute)}
 .sosrod .btn{min-height:34px;padding:4px 14px}
-.chk{display:inline-flex;align-items:center;gap:8px;font:600 13px Montserrat,sans-serif;cursor:pointer;user-select:none}
-.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.chks{display:inline-flex;align-items:center;gap:8px;font:600 13px Montserrat,sans-serif;cursor:pointer;user-select:none}
+.chks input{width:18px;height:18px;accent-color:var(--acc)}
+.semana{margin-top:14px;padding-top:12px;border-top:1px solid rgba(226,216,199,.12);font-size:13px;color:var(--mute)}
+.semana b{color:var(--ink)}
+.semana .fds{display:block;margin-top:6px;color:var(--acc);font-weight:700}
+.lcad{display:block;margin:14px auto 0;text-align:center}
+.chave{margin:12px 0;padding:12px;border:2px dashed var(--acc);border-radius:8px;text-align:center;font:400 30px/1 'Bebas Neue',Anton,sans-serif;letter-spacing:.08em;user-select:all;word-break:break-all}
 .missao.desafio{border-color:var(--acc);border-width:2px}
+.entrega{margin:4px 0 10px;font-size:13px;color:var(--mute)}
+.entrega a{color:var(--acc);font-weight:600}
+.eacoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.eacoes .btn{min-height:36px;padding:4px 14px}
 .mdes{margin:14px 0 4px;text-align:left;border:2px solid var(--acc);border-radius:10px;padding:12px}
 .mdes b{display:block;font:400 22px/1.1 'Bebas Neue',Anton,sans-serif;letter-spacing:.04em;color:var(--acc)}
 .mdes small{display:block;margin-top:6px;color:var(--mute)}
@@ -288,6 +297,23 @@ ol li .ic svg{width:26px;height:32px;display:block}
    <label class="chk"><input type="checkbox" id="lLembrar"> Lembrar neste aparelho</label>
    <button class="btn acc full" id="bEntrar" type="submit"><span>Entrar em serviço</span></button>
    <div class="msg" id="lMsg" role="status"></div>
+   <button type="button" class="lnk lcad" id="bAbrirCad">Ainda não tem acesso? Cadastrar caçador</button>
+  </form>
+  <form class="box hide" id="fCad" autocomplete="off">
+   <span class="tag"><svg class="i"><use href="#i-usuario"/></svg>Novo caçador</span>
+   <label for="cNome">Nome do caçador</label>
+   <input id="cNome" type="text" maxlength="30" placeholder="Exatamente como você assina os relatórios" required>
+   <label for="cCod">Código da guild</label>
+   <input id="cCod" type="text" autocomplete="off" placeholder="GUILD-XXXX-XXXX" required>
+   <p class="ajuda" style="font-size:13px;color:var(--mute);margin:10px 0 0">Peça o código do ciclo ao comando da BHWK. Todo caçador novo começa como CADET IV.</p>
+   <button class="btn acc full" id="bCad" type="submit" style="margin-top:14px"><span>Cadastrar</span></button>
+   <div class="msg" id="cMsg" role="status"></div>
+   <div class="hide" id="cOk">
+    <p style="margin:12px 0 0">Bem-vindo à BHWK. Esta é a sua chave de acesso. <b>Anote agora</b>: ela não aparece de novo.</p>
+    <div class="chave" id="cChave">—</div>
+    <p style="font-size:13px;color:var(--mute);margin:0">Cadastro feito como CADET IV. Volte para o login e entre com o seu nome e esta chave.</p>
+   </div>
+   <button type="button" class="lnk lcad" id="bVoltarLogin">Voltar para o login</button>
   </form>
  </div>
 </section>
@@ -328,6 +354,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
     <div><b id="fOps">0</b><span>Caçadas</span></div>
     <div><b id="fBx">0</b><span>Baixas</span></div>
    </div>
+   <div class="semana" id="fSem"></div>
   </section>
   <section class="box cmd hide" id="cmdBox">
    <span class="tag"><svg class="i"><use href="#i-escudo"/></svg>Comando</span>
@@ -336,6 +363,13 @@ ol li .ic svg{width:26px;height:32px;display:block}
    <input id="cmdConf" type="text" autocomplete="off" placeholder="ZERAR">
    <button class="btn acc full" id="bZerar" disabled><span>Zerar ciclo</span></button>
    <div class="msg" id="cmdMsg" role="status"></div>
+  </section>
+  <section class="box cmd hide" id="cadBox">
+   <span class="tag"><svg class="i"><use href="#i-usuario"/></svg>Código de cadastro</span>
+   <p>Passe este código para quem vai entrar na guild. Ele troca sozinho a cada ciclo novo. Se vazar, gere outro.</p>
+   <div class="chave" id="cadCod">—</div>
+   <button type="button" class="lnk" id="bNovoCod">Gerar outro código agora</button>
+   <div class="msg" id="cadMsg" role="status"></div>
   </section>
   <section class="box">
    <span class="tag"><svg class="i"><use href="#i-relatorio"/></svg>Relatório de caçada</span>
@@ -434,7 +468,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
   <textarea id="fTexto" maxlength="500" placeholder="Fale com a guild: convoque uma caçada, mostre o print da sua caçada..."></textarea>
   <div class="fimg hide" id="fImgBox"><img id="fImgPrev" alt="Imagem anexada"><button type="button" class="lnk" id="bTirarImg">Remover imagem</button></div>
   <div class="cont"><button type="button" class="btn out" id="bImg"><span>Anexar imagem</span></button><input type="file" id="fArq" accept="image/png,image/jpeg,image/webp" hidden>
-   <label class="chk" title="Marque para pedir ajuda da guild"><input type="checkbox" id="fSos">Pedir ajuda (SOS)</label><small id="fCont">0 / 500</small><button class="btn acc" id="bPostar"><span>Publicar</span></button></div>
+   <label class="chks" title="Marque para pedir ajuda da guild"><input type="checkbox" id="fSos">Pedir ajuda (SOS)</label><small id="fCont">0 / 500</small><button class="btn acc" id="bPostar"><span>Publicar</span></button></div>
   <div class="msg" id="fMsg" role="status"></div>
  </section>
  <section class="box">
@@ -454,7 +488,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
   <button class="btn acc" id="mOk"><span>Continuar</span></button>
  </div>
 </div>
-<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema v10 · Monster Hunter World e Wilds</div></footer>
+<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema v10.2 · Monster Hunter World e Wilds</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -565,6 +599,32 @@ $('fLogin').addEventListener('submit', e => {
   if (!c.nome || !c.chave) return aviso('lMsg', 'Preencha o nome e a chave de acesso.', 'err');
   entrar(c, $('lLembrar').checked);
 });
+/* ---------- cadastro de caçador ---------- */
+function telaCad(abrir) {
+  $('fLogin').classList.toggle('hide', abrir); $('fCad').classList.toggle('hide', !abrir);
+  if (abrir) { $('cOk').classList.add('hide'); $('bCad').classList.remove('hide'); limpa('cMsg'); $('cNome').focus(); }
+}
+$('bAbrirCad').addEventListener('click', () => telaCad(true));
+$('bVoltarLogin').addEventListener('click', () => telaCad(false));
+$('fCad').addEventListener('submit', e => {
+  e.preventDefault();
+  const nome = $('cNome').value.trim(); if (!nome) return aviso('cMsg', 'Escreva o seu nome de caçador.', 'err');
+  $('bCad').disabled = true; aviso('cMsg', 'Enviando pedido…');
+  const cod = $('cCod').value.trim(); if (!cod) return aviso('cMsg', 'Escreva o código da guild.', 'err');
+  run('solicitarCadastro', [nome, cod], r => {
+    $('bCad').disabled = false; $('bCad').classList.add('hide'); limpa('cMsg');
+    $('cChave').textContent = r.chave; $('cOk').classList.remove('hide');
+    $('lNome').value = r.nome; $('lChave').value = r.chave; $('cNome').value = ''; $('cCod').value = '';
+  }, m => { $('bCad').disabled = false; aviso('cMsg', m, 'err'); });
+});
+function carregarCodigo(novo) {
+  run('codigoGuild', [cred, !!novo], r => { $('cadCod').textContent = r.codigo; if (novo) aviso('cadMsg', 'Código novo gerado. O anterior deixou de valer.', 'ok'); }, m => aviso('cadMsg', m, 'err'));
+}
+$('bNovoCod').addEventListener('click', () => {
+  const b = $('bNovoCod');
+  if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Clique de novo para trocar o código'; return; }
+  b.dataset.ok = ''; b.textContent = 'Gerar outro código agora'; carregarCodigo(true);
+});
 function entrar(c, lembrar) {
   $('bEntrar').disabled = true; aviso('lMsg', 'Verificando credenciais…');
   run('entrar', [c], r => {
@@ -572,6 +632,7 @@ function entrar(c, lembrar) {
     cred = { nome: r.perfil.nome, chave: c.chave };
     guardar(cred, lembrar || !!localStorage.getItem(ARM));
     $('cmdBox').classList.toggle('hide', !r.comandante); $('cmdConf').value = ''; $('bZerar').disabled = true;
+    $('cadBox').classList.toggle('hide', !r.comandante); if (r.comandante) { limpa('cadMsg'); carregarCodigo(false); }
     abrirApp(r);
   }, m => { $('bEntrar').disabled = false; aviso('lMsg', m, 'err'); try { sessionStorage.removeItem(ARM); } catch (e) {} });
 }
@@ -684,6 +745,7 @@ $('bEnviar').addEventListener('click', () => {
     let t = 'Relatório registrado! +' + fmt(res.relatorio.total) + ' EXP (classificação ' + res.relatorio.nota + ').';
     if (res.subiuPosicao) t += res.subiuPosicao.de ? ' Você subiu da posição ' + romano(res.subiuPosicao.de) + ' para a ' + romano(res.subiuPosicao.para) + ' em EXP do ciclo!' : ' Você entrou no ranking na posição ' + romano(res.subiuPosicao.para) + '!';
     const ms = (res.relatorio.missoes || []);
+    if (res.relatorio.bonusFds) t += ' Bônus de fim de semana: +' + fmt(res.relatorio.bonusFds) + ' EXP (já somado).';
     if (ms.length) t += ' Missão cumprida: ' + ms.map(m => m.titulo + (m.bonus ? ' (+' + fmt(m.bonus) + ' EXP)' : '')).join(', ') + '.';
     aviso('msg', t, 'ok');
     if (res.promocao) promover(res.promocao);
@@ -722,6 +784,13 @@ function desenhar(r) {
       const b = document.createElement('b'); b.textContent = fmt(f.prox.min - f.carreira) + ' EXP';
       $('fProx').append('Faltam ', b, ' para ' + f.prox.rank + ' ' + f.prox.nivel);
     } else { $('fBar').style.width = '100%'; $('fProx').textContent = 'Patente máxima alcançada.'; }
+  }
+  if (f.semana) {
+    const sem = $('fSem'); sem.textContent = '';
+    const b = document.createElement('b'); b.textContent = f.semana.n + ' de ' + f.semana.limite;
+    sem.append('Caçadas nesta semana (segunda a domingo): ', b);
+    if (f.semana.n >= f.semana.limite) sem.append(' · limite atingido, volta na segunda');
+    if (f.fimDeSemana) { const s = document.createElement('span'); s.className = 'fds'; s.textContent = 'Bônus de fim de semana ativo: +' + fmt(f.bonusFds) + ' EXP em cada caçada'; sem.append(s); }
   }
   const ul = $('promos'); ul.textContent = '';
   const pr = k.promocoes || [];
@@ -786,7 +855,7 @@ $('bZerar').addEventListener('click', () => {
   run('resetarCiclo', [cred, $('cmdConf').value], res => {
     $('cmdConf').value = '';
     aviso('cmdMsg', 'Ciclo zerado. O ciclo ' + res.ciclo + ' começou e o anterior ficou guardado nas abas de arquivo.', 'ok');
-    hist = null; desenhar(res);
+    hist = null; desenhar(res); carregarCodigo(false);
   }, m => { aviso('cmdMsg', m, 'err'); $('bZerar').disabled = $('cmdConf').value.trim().toUpperCase() !== 'ZERAR'; });
 });
 
@@ -811,6 +880,7 @@ function cartaoMissao(m, cmd) {
   if (m.euCumpri) { const s = document.createElement('span'); s.className = 'selo ok'; s.textContent = 'VOCÊ CUMPRIU'; cr.append(s); }
   else if (!m.ativa) { const s = document.createElement('span'); s.className = 'selo'; s.textContent = m.situacao; cr.append(s); }
   sec.append(cr);
+  if (m.entrega) sec.append(blocoEntrega(m));
   const rod = document.createElement('div'); rod.className = 'mrod';
   const esq = document.createElement('span'); esq.textContent = m.prazo ? 'Prazo: ' + m.prazo : 'Sem prazo';
   const bon = document.createElement('span'); bon.className = 'bon'; bon.textContent = m.bonus ? '+' + fmt(m.bonus) + ' EXP' : 'Sem bônus';
@@ -827,6 +897,45 @@ function cartaoMissao(m, cmd) {
     sec.append(b);
   }
   return sec;
+}
+const ROT_ENTREGA = { 'EM ANÁLISE': 'Print em análise pelo comando', 'APROVADA': 'Entrega aprovada', 'RECUSADA': 'Entrega recusada pelo comando' };
+function blocoEntrega(m) {
+  const e = m.entrega, box = document.createElement('div'); box.className = 'entrega';
+  if (e.status) {
+    const st = document.createElement('span'); st.className = 'selo' + (e.status === 'APROVADA' ? ' ok' : (e.status === 'EM ANÁLISE' ? ' mh' : ''));
+    st.textContent = ROT_ENTREGA[e.status] || e.status; box.append(st);
+    if (e.data) { const sm = document.createElement('small'); sm.textContent = ' ' + e.data; box.append(sm); }
+    if (e.print) { const a = document.createElement('a'); a.href = e.print; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver print'; box.append(' ', a); }
+  }
+  if (e.podeDecidir) {
+    const ac = document.createElement('div'); ac.className = 'eacoes';
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn acc'; ok.innerHTML = '<span>Aprovar entrega</span>';
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'lnk'; no.textContent = 'Recusar';
+    const go = ap => { ok.disabled = no.disabled = true;
+      run('decidirEntrega', [cred, m.id, ap], d => { aviso('mMsg', ap ? 'Entrega aprovada. O EXP já entrou para ' + m.para + '.' : 'Entrega recusada. ' + m.para + ' pode enviar outro print.', 'ok'); mostrarMissoes(d); },
+        er => { ok.disabled = no.disabled = false; aviso('mMsg', er, 'err'); }); };
+    ok.addEventListener('click', () => go(true));
+    no.addEventListener('click', () => { if (no.dataset.ok !== '1') { no.dataset.ok = '1'; no.textContent = 'Clique de novo para recusar'; return; } go(false); });
+    ac.append(ok, no); box.append(ac);
+  }
+  if (e.podeEnviar) {
+    const ac = document.createElement('div'); ac.className = 'eacoes';
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/png,image/jpeg,image/webp'; inp.hidden = true;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn acc'; b.innerHTML = '<span>Enviar print dos itens</span>';
+    b.addEventListener('click', () => inp.click());
+    inp.addEventListener('change', async () => {
+      const f = inp.files[0]; inp.value = ''; if (!f) return;
+      b.disabled = true; aviso('mMsg', 'Enviando o print…');
+      try {
+        const p = await prepararPrint(f, 1600);
+        run('entregarDesafio', [cred, m.id, { nome: f.name, tipo: p.tipo, dados: p.dados }], d => { aviso('mMsg', 'Print enviado. Agora é com o comando.', 'ok'); mostrarMissoes(d); },
+          er => { b.disabled = false; aviso('mMsg', er, 'err'); });
+      } catch (er) { b.disabled = false; aviso('mMsg', er.message, 'err'); }
+    });
+    const dica = document.createElement('small'); dica.textContent = 'Print da caixa de itens mostrando a quantidade.';
+    ac.append(b, inp, dica); box.append(ac);
+  }
+  return box;
 }
 function mostrarMissoes(d) {
   $('mMsg').className = 'msg';
