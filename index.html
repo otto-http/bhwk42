@@ -572,7 +572,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
   <button class="btn acc" id="mOk"><span>Continuar</span></button>
  </div>
 </div>
-<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema v10.5 · Monster Hunter World e Wilds</div></footer>
+<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema <span id="versao">v12</span> · Monster Hunter World e Wilds</div></footer>
 
 <script>
 {
@@ -736,6 +736,7 @@ function entrar(c, lembrar) {
   run('entrar', [c], r => {
     $('bEntrar').disabled = false; limpa('lMsg'); $('sync').classList.add('hide');
     cred = { nome: r.perfil.nome, chave: c.chave };
+    if (r.versao) $('versao').textContent = r.versao;   // versão que está publicada no Apps Script
     guardar(cred, lembrar || !!localStorage.getItem(ARM));
     $('cmdBox').classList.toggle('hide', !r.comandante); $('cmdConf').value = ''; $('bZerar').disabled = true;
     $('cadBox').classList.toggle('hide', !r.comandante); if (r.comandante) { limpa('cadMsg'); carregarCodigo(false); }
