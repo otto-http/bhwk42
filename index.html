@@ -158,6 +158,21 @@ ol li.eu{background:rgba(249,115,0,.1)}
 .cmd input{letter-spacing:.12em;text-transform:uppercase}
 .cmd .btn{margin-top:12px}
 .tpls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jogos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 6px}
+.jogos .btn{min-height:42px;font-size:19px;padding:8px 14px}
+.jogos .btn[aria-pressed="true"]{--c:var(--acc);color:var(--bg)}
+.jogos .btn[aria-pressed="true"]::before{display:none}
+.ralvos{display:grid;gap:8px}
+.ralvo{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.ralvo .rm{background:none;border:1.5px solid var(--line);color:var(--mute);border-radius:10px;width:44px;height:48px;font:600 18px Montserrat,sans-serif;cursor:pointer}
+.ralvo .rm:hover{border-color:var(--acc);color:var(--acc)}
+.cron{margin-top:16px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:14px 16px;background:rgba(226,216,199,.03)}
+.cron h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:400 22px "Bebas Neue",sans-serif;letter-spacing:.06em}
+.cron h3 svg.i{width:20px;height:20px;color:var(--acc)}
+.ctxt{white-space:pre-line;font-size:14px;line-height:1.6;color:var(--ink)}
+.ctxt::first-line{font:400 18px "Bebas Neue",sans-serif;letter-spacing:.08em;color:var(--acc)}
+tr.cronrow td{padding:0 12px 16px}
+tr.cronrow .cron{margin-top:0}
 .tpls .btn{min-height:42px;font-size:19px;padding:8px 14px;text-decoration:none}
 .metgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:34px 22px}
 .metgrid .col{display:flex;flex-direction:column;gap:34px}
@@ -417,21 +432,25 @@ ol li .ic svg{width:26px;height:32px;display:block}
    <button type="button" class="lnk" id="bNovoCod">Gerar outro código agora</button>
    <div class="msg" id="cadMsg" role="status"></div>
   </section>
-  <section class="box">
-   <span class="tag"><svg class="i"><use href="#i-relatorio"/></svg>Templates de relatório</span>
-   <p class="mnota">Baixe o relatório em branco, preencha no leitor de PDF (com a arma usada) e envie aqui embaixo.</p>
-   <div class="tpls">
-    <a class="btn out" id="tplWilds" download target="_blank" rel="noopener"><span>MH Wilds</span></a>
-    <a class="btn out" id="tplWorld" download target="_blank" rel="noopener"><span>MH World</span></a>
-   </div>
-  </section>
-  <section class="box">
+  <section class="box" id="relBox">
    <span class="tag"><svg class="i"><use href="#i-relatorio"/></svg>Relatório de caçada</span>
-   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Escolher PDF do relatório">
-    <svg class="i"><use href="#i-relatorio"/></svg>
-    <strong>Solte o PDF aqui</strong><small>ou toque para escolher o relatório de caçada preenchido (Monster Hunter World ou Wilds)</small>
+   <p class="mnota">Preencha aqui mesmo. A Central calcula o EXP e escreve a crônica da caçada.</p>
+   <div class="jogos" role="group" aria-label="Jogo da caçada">
+    <button type="button" class="btn out" data-jogo="MH WILDS" aria-pressed="false"><span>MH Wilds</span></button>
+    <button type="button" class="btn out" data-jogo="MH WORLD" aria-pressed="false"><span>MH World</span></button>
    </div>
-   <input type="file" id="arquivo" accept="application/pdf,.pdf" hidden>
+   <form id="fRel" class="hide" autocomplete="off">
+    <label for="rTitulo">Título da operação (opcional)</label><input id="rTitulo" maxlength="60" placeholder="Ex.: Fúria Escarlate">
+    <div class="duo"><div><label for="rTipo">Tipo de operação</label><select id="rTipo" data-campo="tipo_operacao"></select></div><div><label for="rTempo">Tempo de caçada</label><select id="rTempo" data-campo="tempo_cacada"></select></div></div>
+    <label for="rLocal">Local da caçada</label><select id="rLocal" data-campo="local_cacada"></select>
+    <div class="duo"><div><label for="rClassif">Classificação</label><select id="rClassif" data-campo="classificacao_cacada"></select></div><div><label for="rNivel">Nível da caçada</label><select id="rNivel" data-campo="nivel_cacada"></select></div></div>
+    <label>Alvos (até 5)</label>
+    <div id="rAlvos" class="ralvos"></div>
+    <button type="button" class="lnk" id="bMaisAlvoR" style="margin-top:8px">Adicionar outro alvo</button>
+    <div class="duo"><div><label for="rModal">Modalidade</label><select id="rModal" data-campo="modalidade_cacada"></select></div><div><label for="rBaixas">Baixas</label><select id="rBaixas" data-campo="baixas_operacao"></select></div></div>
+    <div class="duo" id="rArmas"><div><label for="rArma1">Arma usada</label><select id="rArma1" data-campo="arma_1"></select></div><div id="rArma2Box"><label for="rArma2">Segunda arma (opcional)</label><select id="rArma2" data-campo="arma_2"></select></div></div>
+    <label for="rLenda">Lenda da crônica (opcional)</label><select id="rLenda" data-campo="tipo_lenda"></select>
+   </form>
    <div class="prev hide" id="prev">
     <ul id="pLista"></ul>
     <div class="exp"><div><small>EXP DA CAÇADA</small><b id="pExp">—</b></div><span class="nota" id="pNota">—</span></div>
@@ -443,6 +462,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
      <input type="file" id="printArq" accept="image/png,image/jpeg,image/webp" hidden>
      <small id="pInfo">Você também pode colar a imagem aqui com Ctrl+V.</small>
     </div>
+    <div class="cron hide" id="pCron"><h3><svg class="i"><use href="#i-relatorio"/></svg>Crônica da Guilda</h3><div class="ctxt" id="pCronTxt"></div></div>
     <button class="btn acc full" id="bEnviar" disabled><span>Confirmar e enviar</span></button>
    </div>
    <div class="msg" id="msg" role="status"></div>
@@ -572,7 +592,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
   <button class="btn acc" id="mOk"><span>Continuar</span></button>
  </div>
 </div>
-<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema <span id="versao">v12</span> · Monster Hunter World e Wilds</div></footer>
+<footer><div class="l">Blackhawk Company</div><div class="sub">42 Unidade da Vanguarda de Operações</div><div class="sub">Sistema <span id="versao">v14</span> · Monster Hunter World e Wilds</div></footer>
 
 <script>
 {
@@ -645,7 +665,7 @@ const $ = id => document.getElementById(id);
 const fmt = n => Number(n || 0).toLocaleString('pt-BR');
 const icone = n => '<svg class="i"><use href="#i-' + n + '"/></svg>';
 const ARM = 'bhwk42_cred';
-let cred = null, campos = null, nomeArquivo = '', timer = null, previa = null, printSel = null;
+let cred = null, campos = null, timer = null, previa = null, printSel = null;
 /* Bibliotecas pesadas só carregam quando são usadas (a página abre mais rápido). */
 const LIBS = {}, PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 function carregarLib(url) {
@@ -658,8 +678,7 @@ function carregarLib(url) {
 function leitorPdf() {
   return carregarLib(PDFJS + 'pdf.min.js').then(() => { pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; return pdfjsLib; });
 }
-/* Depois que a tela abre, o leitor de PDF é baixado em segundo plano. */
-window.addEventListener('load', () => setTimeout(() => leitorPdf().catch(() => {}), 1500));
+
 
 function aviso(el, t, tipo) { const m = $(el); m.textContent = t; m.className = 'msg ' + (tipo || 'info'); }
 function limpa(el) { $(el).className = 'msg'; $(el).textContent = ''; }
@@ -793,17 +812,83 @@ function sair() {
 }
 $('bSair').addEventListener('click', sair);
 
-/* ---------- leitura do PDF ---------- */
-async function lerPdf(file) {
-  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-  const out = {};
-  const fo = await doc.getFieldObjects().catch(() => null);
-  if (fo) for (const k of Object.keys(fo)) { const a = fo[k]; if (Array.isArray(a) && a.length) { const v = a.find(x => x.value !== undefined && x.value !== '') || a[0]; out[k] = v.value; } }
-  if (!Object.keys(out).length) for (let i = 1; i <= doc.numPages; i++)
-    for (const a of await (await doc.getPage(i)).getAnnotations()) if (a.fieldName && a.fieldValue != null && !(a.fieldName in out)) out[a.fieldName] = a.fieldValue;
-  for (const k in out) { if (Array.isArray(out[k])) out[k] = out[k][0]; out[k] = out[k] == null ? '' : String(out[k]); }
-  return out;
+/* ---------- relatório preenchido no site ---------- */
+let OPC = null, jogoSel = '', tPrev = null;
+const OPC_KEY = 'bhwk42_opcoes';
+function carregarOpcoes(ok) {
+  if (OPC) return ok(OPC);
+  try { const g = JSON.parse(localStorage.getItem(OPC_KEY) || 'null'); if (g && g.versao === $('versao').textContent) { OPC = g; return ok(OPC); } } catch (e) {}
+  run('opcoesRelatorio', [cred], o => { OPC = o; try { localStorage.setItem(OPC_KEY, JSON.stringify(o)); } catch (e) {} ok(o); }, m => aviso('msg', m, 'err'));
 }
+function encher(sel, lista, vazio, manter) {
+  const el = typeof sel === 'string' ? $(sel) : sel, antes = manter ? el.value : '';
+  el.textContent = '';
+  if (vazio != null) { const o = document.createElement('option'); o.value = ''; o.textContent = vazio; el.append(o); }
+  for (const v of lista) { const o = document.createElement('option'); o.value = v; o.textContent = v; el.append(o); }
+  if (antes && lista.indexOf(antes) >= 0) el.value = antes;
+}
+function escolherJogo(j) {
+  carregarOpcoes(o => {
+    jogoSel = j; const g = o.jogos[j], c = g.campos;
+    document.querySelectorAll('.jogos .btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jogo === j)));
+    encher('rTipo', c.tipo_operacao, 'Escolha'); encher('rTempo', c.tempo_cacada, 'Escolha');
+    encher('rLocal', c.local_cacada, 'Escolha'); encher('rNivel', c.nivel_cacada, 'Escolha');
+    encher('rModal', c.modalidade_cacada, 'Escolha'); encher('rBaixas', c.baixas_operacao, 'Escolha');
+    encher('rArma1', c.arma_1, 'Escolha'); encher('rArma2', c.arma_2 || [], 'Nenhuma');
+    encher('rLenda', c.tipo_lenda, 'Automática (pela classificação)');
+    $('rArma2Box').classList.toggle('hide', !g.duasArmas);
+    $('rAlvos').textContent = ''; novoAlvo();
+    filtrarRel(); $('fRel').classList.remove('hide');
+    $('prev').classList.add('hide'); limparPrint(); campos = null; limpa('msg');
+  });
+}
+document.querySelectorAll('.jogos .btn').forEach(b => b.addEventListener('click', () => escolherJogo(b.dataset.jogo)));
+function novoAlvo() {
+  const box = $('rAlvos'), n = box.children.length; if (n >= 5) return;
+  const g = OPC.jogos[jogoSel], row = document.createElement('div'); row.className = 'ralvo';
+  const a = document.createElement('select'); a.className = 'alvo'; a.setAttribute('aria-label', 'Alvo ' + (n + 1));
+  const p = document.createElement('select'); p.className = 'porte'; p.setAttribute('aria-label', 'Porte do alvo ' + (n + 1));
+  encher(p, g.campos.porte_cacada, n ? null : 'Porte'); if (n) p.value = 'Padrão';
+  row.append(a, p);
+  if (n) { const x = document.createElement('button'); x.type = 'button'; x.className = 'rm'; x.textContent = 'x'; x.setAttribute('aria-label', 'Tirar alvo ' + (n + 1)); x.addEventListener('click', () => { row.remove(); filtrarRel(); }); row.append(x); }
+  box.append(row); filtrarRel();
+}
+$('bMaisAlvoR').addEventListener('click', novoAlvo);
+/* Só mostra combinações que existem nas tabelas: classificação que o local aceita, e alvos que aparecem nesse local e faixa. */
+function filtrarRel() {
+  if (!OPC || !jogoSel) return;
+  const g = OPC.jogos[jogoSel], loc = $('rLocal').value;
+  const fx = loc ? g.locais[loc] || [] : null;
+  encher('rClassif', g.campos.classificacao_cacada.filter(c => !fx || c === 'Evento' || fx.indexOf(g.faixas[c]) >= 0), 'Escolha', true);
+  const cls = $('rClassif').value, faixa = cls ? g.faixas[cls] : '';
+  const naArea = m => !loc || !g.localMonstros || !g.localMonstros[loc] || g.localMonstros[loc].indexOf(m) >= 0;
+  const naFaixa = m => { const t = g.monstros[m] || []; if (faixa) return t.indexOf(faixa) >= 0 && (!fx || fx.indexOf(faixa) >= 0); return !fx || t.some(x => fx.indexOf(x) >= 0); };
+  const alvos = g.campos.alvo_cacada.filter(m => naArea(m) && naFaixa(m) && !(m === 'Gogmazios' && faixa === 'X10' && loc && loc !== g.gogmazios));
+  [...$('rAlvos').querySelectorAll('select.alvo')].forEach((s, i) => encher(s, alvos, i ? 'Escolha (ou tire)' : 'Escolha', true));
+  $('bMaisAlvoR').classList.toggle('hide', $('rAlvos').children.length >= 5);
+  agendarPrevia();
+}
+function lerRel() {
+  const f = { origem: 'SITE', jogo: jogoSel, titulo_operacao: $('rTitulo').value.trim() };
+  document.querySelectorAll('#fRel select[data-campo]').forEach(s => { if (s.value) f[s.dataset.campo] = s.value; });
+  const CA = ['alvo_cacada', 'alvo_2', 'alvo_3', 'alvo_4', 'alvo_5'], CP = ['porte_cacada', 'porte_2', 'porte_3', 'porte_4', 'porte_5'];
+  let k = 0;
+  [...$('rAlvos').children].forEach(r => { const a = r.querySelector('.alvo').value, p = r.querySelector('.porte').value; if (!a) return; f[CA[k]] = a; if (p) f[CP[k]] = p; k++; });
+  return f;
+}
+const OBRIG = { tipo_operacao: 'tipo de operação', tempo_cacada: 'tempo', local_cacada: 'local', classificacao_cacada: 'classificação', nivel_cacada: 'nível',
+  alvo_cacada: 'alvo', porte_cacada: 'porte', modalidade_cacada: 'modalidade', baixas_operacao: 'baixas', arma_1: 'arma' };
+function agendarPrevia() {
+  clearTimeout(tPrev);
+  const f = lerRel(), falta = Object.keys(OBRIG).filter(k => !f[k]).map(k => OBRIG[k]);
+  campos = null; $('bEnviar').disabled = true;
+  if (falta.length) { $('prev').classList.add('hide'); aviso('msg', 'Falta escolher: ' + falta.join(', ') + '.', 'info'); return; }
+  aviso('msg', 'Calculando…');
+  tPrev = setTimeout(() => run('previsualizar', [cred, f], r => { campos = f; mostrarPrevia(r); }, m => aviso('msg', m, 'err')), 450);
+}
+$('fRel').addEventListener('change', e => { if (e.target.id === 'rLocal' || e.target.id === 'rClassif') filtrarRel(); else agendarPrevia(); });
+$('rTitulo').addEventListener('input', () => { clearTimeout(tPrev); tPrev = setTimeout(agendarPrevia, 600); });
+$('fRel').addEventListener('submit', e => e.preventDefault());
 function mostrarPrevia(r) {
   previa = r;
   $('pbox').classList.toggle('hide', !r.exigePrint);
@@ -815,46 +900,19 @@ function mostrarPrevia(r) {
   }
   $('pExp').textContent = r.total == null ? '—' : fmt(r.total) + ' EXP';
   $('pNota').textContent = r.nota || '—';
+  $('pCron').classList.toggle('hide', !r.cronica); $('pCronTxt').textContent = r.cronica || '';
   $('prev').classList.remove('hide');
-  const prob = [];
-  if (!r.operador) prob.push('assinatura do operador');
-  if (!r.numero) prob.push('número da caçada');
-  prob.push(...(r.faltando || []));
-  const outro = r.operador && cred && r.operador.trim().toLowerCase() !== cred.nome.trim().toLowerCase();
+  const prob = (r.faltando || []).slice();
   const semPrint = r.exigePrint && !printSel;
-  $('bEnviar').disabled = prob.length > 0 || outro || semPrint;
-  if (outro) aviso('msg', 'Este relatório está assinado por ' + r.operador + '. Você só pode enviar relatórios assinados por você.', 'err');
-  else if (prob.length) aviso('msg', 'Confira no PDF antes de enviar: ' + prob.join(', ') + '.', 'err');
-  else if (semPrint) aviso('msg', 'Relatório lido. Anexe o print do final para liberar o envio.', 'info');
-  else if (r.patenteDifere) aviso('msg', 'O PDF informa ' + ((r.rankPdf || '') + ' ' + (r.nivelPdf || '')).trim() + ', mas sua patente oficial é ' + r.rank + ' ' + r.nivel + '. O cálculo usa a patente oficial.', 'info');
-  else if (r.expPdf != null && r.expPdf !== r.total) aviso('msg', 'O PDF mostra ' + r.expPdf + ' EXP, mas o cálculo oficial deu ' + r.total + '. Vale o cálculo oficial.', 'err');
-  else aviso('msg', 'Relatório lido. Confira os dados e envie.', 'ok');
+  $('bEnviar').disabled = prob.length > 0 || semPrint || !campos;
+  if (prob.length) aviso('msg', 'Confira antes de enviar: ' + prob.join(', ') + '.', 'err');
+  else if (semPrint) aviso('msg', 'Tudo certo. Anexe o print do final da caçada para liberar o envio.', 'info');
+  else aviso('msg', 'Confira os dados e a crônica, e envie.', 'ok');
 }
-async function escolher(file) {
-  if (!file) return;
-  if (/^image\//i.test(file.type) && previa && previa.exigePrint && !$('prev').classList.contains('hide')) return escolherPrint(file);
-  campos = null; limparPrint(); $('prev').classList.add('hide'); $('bEnviar').disabled = true;
-  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return aviso('msg', 'Escolha um arquivo PDF.', 'err');
-  aviso('msg', 'Lendo o relatório…');
-  try { await leitorPdf(); } catch (e) { return aviso('msg', 'O leitor de PDF não carregou. Confira a internet e tente de novo.', 'err'); }
-  try {
-    const c = await lerPdf(file);
-    if (!Object.keys(c).length) return aviso('msg', 'Este PDF não tem campos de formulário. Use o relatório de caçada BHWK preenchível.', 'err');
-    campos = c; nomeArquivo = file.name;
-    run('previsualizar', [cred, c], mostrarPrevia, m => aviso('msg', m, 'err'));
-  } catch (e) { aviso('msg', 'Não consegui ler este PDF: ' + e.message, 'err'); }
-}
-const drop = $('drop'), inp = $('arquivo');
-drop.addEventListener('click', () => inp.click());
-drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
-inp.addEventListener('change', () => { escolher(inp.files[0]); inp.value = ''; });
-['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
-['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
-drop.addEventListener('drop', e => escolher(e.dataTransfer.files[0]));
 $('bEnviar').addEventListener('click', () => {
   if (!campos) return;
   $('bEnviar').disabled = true; aviso('msg', 'Transmitindo relatório…');
-  run('enviarRelatorio', [cred, campos, nomeArquivo, previa && previa.exigePrint ? printSel : null], res => {
+  run('enviarRelatorio', [cred, campos, '', previa && previa.exigePrint ? printSel : null], res => {
     let t = 'Relatório registrado! +' + fmt(res.relatorio.total) + ' EXP (classificação ' + res.relatorio.nota + ').';
     if (res.subiuPosicao) t += res.subiuPosicao.de ? ' Você subiu da posição ' + romano(res.subiuPosicao.de) + ' para a ' + romano(res.subiuPosicao.para) + ' em EXP do ciclo!' : ' Você entrou no ranking na posição ' + romano(res.subiuPosicao.para) + '!';
     const ms = (res.relatorio.missoes || []);
@@ -863,6 +921,7 @@ $('bEnviar').addEventListener('click', () => {
     aviso('msg', t, 'ok');
     if (res.promocao) promover(res.promocao);
     campos = null; limparPrint(); $('prev').classList.add('hide'); metricas = null;
+    $('fRel').reset(); escolherJogo(jogoSel); aviso('msg', t, 'ok');
     mostrarPerfil(res.perfil);
     desenhar(res);
   }, m => { aviso('msg', m, 'err'); $('bEnviar').disabled = false; });
@@ -984,8 +1043,8 @@ function carregarMissoes() {
   run('obterMissoes', [cred], mostrarMissoes, m => aviso('mMsg', m, 'err'));
 }
 function cartaoMissao(m, cmd) {
-  const sec = document.createElement('section'); sec.className = 'box missao' + (m.desafio ? ' desafio' : '') + (m.euCumpri ? ' feita' : '') + (m.ativa ? '' : ' fim');
-  const tag = document.createElement('span'); tag.className = 'tag'; tag.innerHTML = icone('caveira'); tag.append((m.desafio ? 'Desafio de promoção ' : 'Missão ') + m.id); sec.append(tag);
+  const sec = document.createElement('section'); sec.className = 'box missao' + (m.desafio || m.operacao ? ' desafio' : '') + (m.euCumpri ? ' feita' : '') + (m.ativa ? '' : ' fim');
+  const tag = document.createElement('span'); tag.className = 'tag'; tag.innerHTML = icone('caveira'); tag.append((m.desafio ? 'Desafio de promoção ' : m.operacao ? 'Operação Blackhawk ' : m.auto ? 'Missão automática ' : 'Missão ') + m.id); sec.append(tag);
   if (m.para) { const pa = document.createElement('div'); pa.className = 'quem'; pa.style.marginTop = '0'; pa.textContent = 'Missão pessoal de ' + m.para + ' (solo)'; sec.append(pa); }
   const h = document.createElement('h3'); h.textContent = m.titulo; sec.append(h);
   if (m.descricao) { const p = document.createElement('p'); p.className = 'desc'; p.textContent = m.descricao; sec.append(p); }
@@ -1281,6 +1340,13 @@ function mostrarHistorico() {
     }
     if (i.ref) cx.append(acaoAlterado(i));
     corpo.append(tr);
+    if (i.cronica) {
+      const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'lnk'; lk.textContent = 'Ler crônica';
+      const sm = document.createElement('small'); sm.append(lk); tr.children[3].append(sm);
+      const cr = document.createElement('tr'); cr.className = 'cronrow hide'; const c = document.createElement('td'); c.colSpan = tr.children.length;
+      c.innerHTML = '<div class="cron"><div class="ctxt"></div></div>'; c.querySelector('.ctxt').textContent = i.cronica; cr.append(c); corpo.append(cr);
+      lk.addEventListener('click', () => { cr.classList.toggle('hide'); lk.textContent = cr.classList.contains('hide') ? 'Ler crônica' : 'Fechar crônica'; });
+    }
   }
 }
 $('hOp').addEventListener('change', () => carregarHistorico($('hOp').value));
@@ -1523,8 +1589,6 @@ const imgMonstro = n => ICONES.monstros[n] ? IMG_BASE + 'monstros/' + ICONES.mon
 const imgArma = n => ICONES.armas[n] ? IMG_BASE + 'armas/' + ICONES.armas[n] + '.png' : '';
 /* Templates de relatório para baixar (ficam na pasta templates do site). */
 const SITE_BASE = IMG_BASE.replace(/img\/$/, '');
-$('tplWilds').href = SITE_BASE + 'templates/BHWK_OPS_HUNT_WILDS_v12.pdf';
-$('tplWorld').href = SITE_BASE + 'templates/BHWK_OPS_HUNT_MHW_v6.pdf';
 
 /* ---------- métricas ---------- */
 let metricas = null, todosMons = false;
