@@ -313,6 +313,31 @@ ol li .ic svg{width:26px;height:32px;display:block}
 @keyframes brilho{50%{filter:drop-shadow(0 0 34px rgba(249,115,0,.85))}}
 @media(prefers-reduced-motion:reduce){.mcard,.mins svg{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.admgrid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:34px 22px}
+.admgrid .col{display:flex;flex-direction:column;gap:34px}
+@media(max-width:900px){.admgrid{grid-template-columns:minmax(0,1fr)}}
+.alist{list-style:none;margin:0;padding:0}
+.alist li{padding:10px 0;border-bottom:1px solid rgba(226,216,199,.12);display:flex;flex-direction:column;gap:3px;font-size:14px}
+.alist li b{font-weight:700}
+.alist li small{color:var(--mute);font-size:12px}
+#aCorpo tr{cursor:pointer}
+#aCorpo tr:hover,#aCorpo tr.sel{background:rgba(249,115,0,.08)}
+.abot{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.abot .btn{padding:8px 18px;min-height:40px;font-size:15px}
+.ainfo{margin:14px 0 0;font-size:14px}
+.ainfo b{display:block;font:400 26px/1.1 "Bebas Neue",Anton,sans-serif;letter-spacing:.03em}
+.ainfo span{color:var(--mute)}
+.acurva{margin-top:16px;font-size:13px}
+.acurva summary{cursor:pointer;color:var(--acc);font-weight:600}
+.acurva ol{list-style:none;margin:8px 0 0;padding:0}
+.acurva li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid rgba(226,216,199,.08)}
+body.admin #feed .feedw>.box:first-child{display:none}
+.mabas{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.mabas .btn{min-height:38px;font-size:18px;padding:8px 22px}
+.mabas .btn[aria-selected="false"]{color:var(--ink);background:var(--line)}
+.mabas .btn[aria-selected="false"]::before{content:"";position:absolute;inset:2px;background:var(--bg);clip-path:inherit;z-index:0}
+.mabas .btn>*{position:relative;z-index:1}
+.mdica{margin:8px 0 0;font-size:14px;opacity:.75}
 </style>
 </head>
 <body>
@@ -394,6 +419,7 @@ ol li .ic svg{width:26px;height:32px;display:block}
   <button class="btn" role="tab" id="tMis" aria-selected="false" data-alvo="missoes"><span>Missões</span></button>
   <button class="btn" role="tab" id="tFeed" aria-selected="false" data-alvo="feed"><span>BHWK Feed</span></button>
   <button class="btn" role="tab" id="tMet" aria-selected="false" data-alvo="metricas"><span>Métricas</span></button>
+  <button class="btn hide" role="tab" id="tAdm" aria-selected="false" data-alvo="admin"><span>Admin</span></button>
  </nav>
 </header>
 <main id="painel"><div class="wrap grid">
@@ -499,6 +525,8 @@ ol li .ic svg{width:26px;height:32px;display:block}
     <div><b id="hBx">0</b><span>Baixas</span></div>
     <div><b id="hCic">0</b><span>Ciclos</span></div>
    </div>
+   <button class="btn out acc full" id="bLivro" type="button" style="margin-top:14px"><span>Livro de crônicas</span></button>
+   <small class="mdica" style="display:block">Baixa em PDF o resumo de carreira e todas as crônicas do caçador.</small>
   </section>
   <section class="box"><span class="tag"><svg class="i"><use href="#i-caveira"/></svg>Monstros abatidos</span>
    <div class="mtot"><svg class="i"><use href="#i-caveira"/></svg><div><b id="hmTot">0</b><span>Em todos os ciclos</span></div></div>
@@ -532,9 +560,16 @@ ol li .ic svg{width:26px;height:32px;display:block}
   </section>
  </div>
  <div class="col">
-  <h2 class="sec">Missões ativas</h2>
+  <div class="mabas" role="tablist" aria-label="Quadros de missões">
+   <button class="btn" type="button" role="tab" data-grupo="MH WILDS" aria-selected="true"><span>MH Wilds</span></button>
+   <button class="btn" type="button" role="tab" data-grupo="MH WORLD" aria-selected="false"><span>MH World</span></button>
+   <button class="btn" type="button" role="tab" data-grupo="DESAFIO" aria-selected="false"><span>Desafio de Promoção</span></button>
+  </div>
+  <p class="mdica" id="mDica"></p>
+  <h2 class="sec" id="mTitAtv">Missões ativas</h2>
   <div class="msg" id="mMsg" role="status"></div>
   <div class="mcards" id="mAtivas"></div>
+  <div id="mPendBox" class="hide"><h2 class="sec">Aguardando aprovação do comando</h2><div class="mcards" id="mPend"></div></div>
   <h2 class="sec">Encerradas</h2>
   <div class="mcards" id="mFim"></div>
  </div>
@@ -563,6 +598,65 @@ ol li .ic svg{width:26px;height:32px;display:block}
    <p class="mnota">Monster Hunter Wilds e World juntos, em todos os ciclos.</p>
    <ol class="ilist" id="mtMons"></ol>
    <button type="button" class="lnk hide" id="bMaisMons">Mostrar todos</button>
+  </section>
+ </div>
+</div></main>
+<main id="admin" class="hide"><div class="wrap admgrid">
+ <div class="col">
+  <section class="box">
+   <span class="tag"><svg class="i"><use href="#i-escudo"/></svg>Controle ADMIN</span>
+   <p class="mnota">Acesso de controle: não aparece no ranking, nas métricas, no Feed nem nas listas dos caçadores. Tudo o que for feito aqui fica registrado na aba Auditoria da planilha.</p>
+   <div class="hres">
+    <div><b id="aCac">0</b><span>Caçadores</span></div>
+    <div><b id="aTrav">0</b><span>Parados no desafio</span></div>
+    <div><b id="aPend">0</b><span>Desafios em análise</span></div>
+    <div><b id="aAlerta">0</b><span>Ritmo alto (6+ em 24 h)</span></div>
+   </div>
+   <div class="msg" id="aMsg" role="status"></div>
+  </section>
+  <section class="box"><span class="tag"><svg class="i"><use href="#i-patente"/></svg>Desafios em análise</span>
+   <p class="mnota">A patente só sobe depois da aprovação. Confira o print antes de aprovar.</p>
+   <ul class="alist" id="aPendLista"></ul>
+  </section>
+  <section class="box" id="aFerr">
+   <span class="tag"><svg class="i"><use href="#i-chave"/></svg>Ferramentas do caçador</span>
+   <label for="aSel">Caçador</label><select id="aSel"></select>
+   <div id="aFerrBox" class="hide">
+    <p class="ainfo"><b id="aFNome">—</b><span id="aFInfo"></span></p>
+    <label for="aMot">Motivo (vai para a auditoria)</label><input id="aMot" maxlength="150" placeholder="Ex.: print não confere com o relatório">
+    <div class="duo"><div><label for="aExpVal">Ajuste de EXP</label><input id="aExpVal" type="number" step="5" placeholder="Ex.: -2000 ou 500"></div><div><button class="btn out acc full" id="bAExp" type="button"><span>Aplicar ajuste</span></button></div></div>
+    <div class="abot">
+     <button class="btn out" id="bALiberar" type="button"><span>Liberar patente sem desafio</span></button>
+     <button class="btn out" id="bADesCac" type="button"><span>Novo Desafio de Promoção</span></button>
+     <button class="btn out" id="bAChave" type="button"><span>Gerar chave nova</span></button>
+     <button class="btn out" id="bAAtivo" type="button"><span>Desativar acesso</span></button>
+     <button class="btn out" id="bACmd" type="button"><span>Colocar no comando</span></button>
+     <button class="btn out" id="bAHist" type="button"><span>Ver histórico</span></button>
+    </div>
+    <div class="chave hide" id="aChave"></div>
+   </div>
+  </section>
+  <section class="box">
+   <span class="tag"><svg class="i"><use href="#i-ciclo"/></svg>Regras do sistema</span>
+   <div class="duo"><div><label for="aLimite">Caçadas por semana</label><input id="aLimite" type="number" min="1" max="50"></div><div><button class="btn out acc full" id="bALimite" type="button"><span>Salvar limite</span></button></div></div>
+   <label for="aConf">Recalcular o EXP do ciclo</label>
+   <p class="mnota" id="aRecalc"></p>
+   <p class="mnota">Refaz a conta de todas as caçadas do ciclo atual com a curva, os multiplicadores e as notas da v15. Bônus de missão e de fim de semana continuam iguais. Antes de mudar, a planilha guarda uma cópia do Registro numa aba de backup.</p>
+   <input id="aConf" autocomplete="off" placeholder="Digite RECALCULAR">
+   <button class="btn acc full" id="bARecalc" type="button" style="margin-top:12px"><span>Recalcular EXP</span></button>
+   <ol class="alist" id="aRecLista"></ol>
+   <button class="lnk" id="bATravas" type="button" style="margin-top:14px">Conferir travas e criar os desafios que faltam</button>
+   <details class="acurva"><summary>Curva de patentes (EXP de carreira)</summary><ol id="aCurva"></ol></details>
+  </section>
+ </div>
+ <div class="col">
+  <section class="box"><span class="tag"><svg class="i"><use href="#i-usuario"/></svg>Caçadores</span>
+   <p class="mnota">Clique em um caçador para abrir as ferramentas.</p>
+   <div class="tabela"><table><thead><tr><th>Caçador</th><th>Patente</th><th>EXP ciclo</th><th>Carreira</th><th>Caçadas</th><th>Última atividade</th></tr></thead><tbody id="aCorpo"></tbody></table></div>
+  </section>
+  <section class="box"><span class="tag"><svg class="i"><use href="#i-relatorio"/></svg>Auditoria</span>
+   <p class="mnota">Últimas 40 ações do comando e do ADMIN.</p>
+   <ul class="alist" id="aAud"></ul>
   </section>
  </div>
 </div></main>
@@ -760,6 +854,7 @@ function entrar(c, lembrar) {
     $('cmdBox').classList.toggle('hide', !r.comandante); $('cmdConf').value = ''; $('bZerar').disabled = true;
     $('cadBox').classList.toggle('hide', !r.comandante); if (r.comandante) { limpa('cadMsg'); carregarCodigo(false); }
     $('expBox').classList.toggle('hide', !r.comandante);
+    $('tAdm').classList.toggle('hide', !r.admin); $('relBox').classList.toggle('hide', !!r.admin); document.body.classList.toggle('admin', !!r.admin);
     abrirApp(r); guardarPainel(r);
   }, m => {
     $('bEntrar').disabled = false; $('sync').classList.add('hide');
@@ -774,7 +869,7 @@ function abrirApp(r) {
   clearInterval(timer); timer = setInterval(() => run('obterRanking', [cred], k => { desenhar(k); guardarPainel(k); }, sessaoCaiu), 60000);
 }
 function mostrarPerfil(p) {
-  const rot = ((p.rank || '') + (p.nivel ? ' ' + p.nivel : '')).trim() || 'SEM PATENTE';
+  const rot = p.admin ? 'ADMIN' : (((p.rank || '') + (p.nivel ? ' ' + p.nivel : '')).trim() || 'SEM PATENTE');
   $('patchTxt').textContent = rot + ' · ' + p.nome.toUpperCase();
   $('patchIns').innerHTML = p.rank ? insignia(p.rank, p.nivel) : '';
   $('fIns').innerHTML = p.rank ? insignia(p.rank, p.nivel) : '';
@@ -791,7 +886,7 @@ function promover(pr) {
     const k = document.createElement('div'); k.className = 'mk'; k.textContent = 'Desafio de promoção liberado';
     const b = document.createElement('b'); b.textContent = ds.titulo;
     const p = document.createElement('div'); p.textContent = ds.descricao || '';
-    const sm = document.createElement('small'); sm.textContent = 'Bônus: +' + fmt(ds.bonus) + ' EXP' + (ds.prazo ? ' · Prazo: ' + ds.prazo : '') + ' · Veja no Quadro de Missões.';
+    const sm = document.createElement('small'); sm.textContent = 'Bônus: +' + fmt(ds.bonus) + ' EXP' + (ds.prazo ? ' · Prazo: ' + ds.prazo : '') + ' · A próxima patente só sai depois que o comando aprovar este desafio. Veja no Quadro de Missões.';
     c.append(k, b, p, sm); md.append(c);
   }
   $('modal').classList.remove('hide'); $('mOk').focus();
@@ -806,6 +901,7 @@ function sair() {
   clearInterval(timer); cred = null;
   try { sessionStorage.removeItem(ARM); localStorage.removeItem(ARM); localStorage.removeItem(ARM_PAINEL); } catch (e) {}
   $('expBox').classList.add('hide'); $('sync').classList.add('hide');
+  $('tAdm').classList.add('hide'); $('relBox').classList.remove('hide'); document.body.classList.remove('admin'); adm = null; admSel = '';
   $('app').classList.add('hide'); $('login').classList.remove('hide'); $('lChave').value = '';
   clearInterval(feedTimer); opcoesMis = null; for (const s of ['mLocal','mAlvo','mClassif','mPorte','mNivel','mModal']) $(s).textContent = ''; resetAlvos();
   hist = null; metricas = null; $('cmdBox').classList.add('hide'); $('hOp').textContent = ''; $('hOpBox').classList.add('hide'); $('hCorpo').textContent = ''; aba('painel');
@@ -918,6 +1014,8 @@ $('bEnviar').addEventListener('click', () => {
     const ms = (res.relatorio.missoes || []);
     if (res.relatorio.bonusFds) t += ' Bônus de fim de semana: +' + fmt(res.relatorio.bonusFds) + ' EXP (já somado).';
     if (ms.length) t += ' Missão cumprida: ' + ms.map(m => m.titulo + (m.bonus ? ' (+' + fmt(m.bonus) + ' EXP)' : '')).join(', ') + '.';
+    if (res.desafioEnviado && res.desafioEnviado.length) t += ' Desafio de promoção enviado ao comando: ' + res.desafioEnviado.join(', ') + '. A patente sobe quando o comando aprovar.';
+    if (res.desafioNovo) t += ' Novo desafio de promoção no quadro: ' + res.desafioNovo.map(d => d.titulo).join(', ') + '.';
     aviso('msg', t, 'ok');
     if (res.promocao) promover(res.promocao);
     campos = null; limparPrint(); $('prev').classList.add('hide'); metricas = null;
@@ -956,6 +1054,12 @@ function desenhar(r) {
       const b = document.createElement('b'); b.textContent = fmt(f.prox.min - f.carreira) + ' EXP';
       $('fProx').append('Faltam ', b, ' para ' + f.prox.rank + ' ' + f.prox.nivel);
     } else { $('fBar').style.width = '100%'; $('fProx').textContent = 'Patente máxima alcançada.'; }
+    if (f.trava) {
+      $('fBar').style.width = '100%'; $('fProx').textContent = '';
+      const b = document.createElement('b'); b.textContent = f.trava.rank + ' ★';
+      $('fProx').append('Patente parada em ', b, '. Pela EXP você já seria ' + f.trava.pelaExp + ': cumpra o desafio de promoção no Quadro de Missões e aguarde a aprovação do comando.');
+    }
+    if (f.perfil && f.perfil.admin) { $('fCar').textContent = '—'; $('fBar').style.width = '0%'; $('fProx').textContent = 'Acesso de controle: fora do ranking, das métricas e do Feed.'; }
   }
   if (f.semana) {
     const sem = $('fSem'); sem.textContent = '';
@@ -1044,7 +1148,7 @@ function carregarMissoes() {
 }
 function cartaoMissao(m, cmd) {
   const sec = document.createElement('section'); sec.className = 'box missao' + (m.desafio || m.operacao ? ' desafio' : '') + (m.euCumpri ? ' feita' : '') + (m.ativa ? '' : ' fim');
-  const tag = document.createElement('span'); tag.className = 'tag'; tag.innerHTML = icone('caveira'); tag.append((m.desafio ? 'Desafio de promoção ' : m.operacao ? 'Operação Blackhawk ' : m.auto ? 'Missão automática ' : 'Missão ') + m.id); sec.append(tag);
+  const tag = document.createElement('span'); tag.className = 'tag'; tag.innerHTML = icone('caveira'); tag.append((m.desafio ? 'Desafio de Promoção ' : m.operacao ? 'Operação Blackhawk ' : m.auto ? 'Missão automática ' : 'Missão ') + m.id); sec.append(tag);
   if (m.para) { const pa = document.createElement('div'); pa.className = 'quem'; pa.style.marginTop = '0'; pa.textContent = 'Missão pessoal de ' + m.para + ' (solo)'; sec.append(pa); }
   const h = document.createElement('h3'); h.textContent = m.titulo; sec.append(h);
   if (m.descricao) { const p = document.createElement('p'); p.className = 'desc'; p.textContent = m.descricao; sec.append(p); }
@@ -1079,13 +1183,16 @@ function blocoEntrega(m) {
     st.textContent = ROT_ENTREGA[e.status] || e.status; box.append(st);
     if (e.data) { const sm = document.createElement('small'); sm.textContent = ' ' + e.data; box.append(sm); }
     if (e.print) { const a = document.createElement('a'); a.href = e.print; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver print'; box.append(' ', a); }
+    if (e.origem) { const so = document.createElement('small'); so.textContent = ' · ' + e.origem; box.append(so); }
+  } else if (e.cacada) {
+    const sm = document.createElement('small'); sm.textContent = 'Cumpra a caçada pedida e envie o relatório normalmente. O print segue para o comando, e a patente sobe com a aprovação.'; box.append(sm);
   }
   if (e.podeDecidir) {
     const ac = document.createElement('div'); ac.className = 'eacoes';
     const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn acc'; ok.innerHTML = '<span>Aprovar entrega</span>';
     const no = document.createElement('button'); no.type = 'button'; no.className = 'lnk'; no.textContent = 'Recusar';
     const go = ap => { ok.disabled = no.disabled = true;
-      run('decidirEntrega', [cred, m.id, ap], d => { aviso('mMsg', ap ? 'Entrega aprovada. O EXP já entrou para ' + m.para + '.' : 'Entrega recusada. ' + m.para + ' pode enviar outro print.', 'ok'); mostrarMissoes(d); },
+      run('decidirEntrega', [cred, m.id, ap], d => { aviso('mMsg', ap ? 'Entrega aprovada. O EXP entrou e a patente de ' + m.para + ' foi liberada.' : 'Entrega recusada. ' + m.para + ' pode tentar de novo enquanto o prazo valer.', 'ok'); mostrarMissoes(d); },
         er => { ok.disabled = no.disabled = false; aviso('mMsg', er, 'err'); }); };
     ok.addEventListener('click', () => go(true));
     no.addEventListener('click', () => { if (no.dataset.ok !== '1') { no.dataset.ok = '1'; no.textContent = 'Clique de novo para recusar'; return; } go(false); });
@@ -1110,6 +1217,28 @@ function blocoEntrega(m) {
   }
   return box;
 }
+let misDados = null, misGrupo = 'MH WILDS';
+const DICA_GRUPO = { 'MH WILDS': 'Missões do Monster Hunter Wilds, abertas para toda a guild.', 'MH WORLD': 'Missões do Monster Hunter World, abertas para toda a guild.',
+  'DESAFIO': 'Seus Desafios de Promoção. Só você vê esta aba: cada caçador tem os próprios desafios, sempre de caçada.' };
+function desenharMissoes() {
+  const d = misDados; if (!d) return;
+  for (const b of document.querySelectorAll('.mabas .btn')) b.setAttribute('aria-selected', String(b.dataset.grupo === misGrupo));
+  const des = misGrupo === 'DESAFIO';
+  const doGrupo = m => des ? (m.desafio && m.meu) : (!m.desafio && (m.grupo === misGrupo || m.grupo === 'AMBOS'));
+  $('mDica').textContent = DICA_GRUPO[misGrupo];
+  $('mTitAtv').textContent = des ? 'Meus desafios ativos' : 'Missões ativas';
+  $('mPendBox').classList.toggle('hide', !(des && d.comandante));
+  const pend = des && d.comandante ? d.ativas.filter(m => m.desafio && !m.meu) : [];
+  for (const [id, lista, vazio] of [
+    ['mAtivas', d.ativas.filter(doGrupo), des ? 'Nenhum Desafio de Promoção ativo. Ele aparece aqui quando você chega a um ★.' : 'Nenhuma missão ativa deste jogo no momento.'],
+    ['mPend', pend, 'Nenhum desafio esperando aprovação.'],
+    ['mFim', d.encerradas.filter(doGrupo), des ? 'Nenhum desafio encerrado ainda.' : 'Nenhuma missão encerrada deste jogo ainda.']]) {
+    const box = $(id); box.textContent = '';
+    if (!lista.length) { const v = document.createElement('div'); v.className = 'vazio'; v.textContent = vazio; box.append(v); }
+    for (const m of lista) box.append(cartaoMissao(m, d.comandante));
+  }
+}
+for (const b of document.querySelectorAll('.mabas .btn')) b.addEventListener('click', () => { misGrupo = b.dataset.grupo; desenharMissoes(); });
 function mostrarMissoes(d) {
   $('mMsg').className = 'msg';
   $('mNovaCol').classList.toggle('hide', !d.comandante); $('mGrid').classList.toggle('solo', !d.comandante);
@@ -1120,11 +1249,7 @@ function mostrarMissoes(d) {
     opcoes('mClassif', d.opcoes.classif, 'Qualquer'); opcoes('mPorte', d.opcoes.porte, 'Qualquer porte');
     opcoes('mNivel', d.opcoes.nivel, 'Qualquer nível'); opcoes('mModal', d.opcoes.modalidade, 'Solo ou em equipe');
   }
-  for (const [id, lista, vazio] of [['mAtivas', d.ativas, 'Nenhuma missão ativa no momento.'], ['mFim', d.encerradas, 'Nenhuma missão encerrada ainda.']]) {
-    const box = $(id); box.textContent = '';
-    if (!lista.length) { const v = document.createElement('div'); v.className = 'vazio'; v.textContent = vazio; box.append(v); }
-    for (const m of lista) box.append(cartaoMissao(m, d.comandante));
-  }
+  misDados = d; desenharMissoes();
 }
 /* Missão com vários monstros: cada "Adicionar outro monstro" abre mais um seletor (até 5). */
 function resetAlvos() { for (const x of [...$('mAlvos').querySelectorAll('select')].slice(1)) x.remove(); $('bMaisAlvo').classList.remove('hide'); }
@@ -1144,6 +1269,120 @@ $('fMis').addEventListener('submit', e => {
     $('fMis').reset(); resetAlvos(); mostrarMissoes(d);
   }, er => { $('bMis').disabled = false; aviso('mMsgN', er, 'err'); });
 });
+
+/* ---------- ADMIN (v15): acesso de controle, fora do ranking ---------- */
+let adm = null, admSel = '';
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function carregarAdmin(msg) {
+  aviso('aMsg', 'Carregando o painel ADMIN…');
+  run('obterAdmin', [cred], d => { adm = d; mostrarAdmin(); if (msg) aviso('aMsg', msg, 'ok'); else limpa('aMsg'); }, m => aviso('aMsg', m, 'err'));
+}
+function acaoAdm(acao, dados, botao) {
+  if (botao) botao.disabled = true;
+  aviso('aMsg', 'Aplicando…');
+  run('acaoAdmin', [cred, acao, dados], d => {
+    adm = d; mostrarAdmin(); if (botao) botao.disabled = false;
+    const r = d.resultado || {};
+    aviso('aMsg', r.msg || 'Feito.', 'ok');
+    if (r.chave) { $('aChave').textContent = r.chave; $('aChave').classList.remove('hide'); }
+    if (acao === 'recalcular') mostrarRecalculo(r);
+    metricas = null;
+  }, m => { if (botao) botao.disabled = false; aviso('aMsg', m, 'err'); });
+}
+function mostrarRecalculo(r) {
+  const ol = $('aRecLista'); ol.textContent = '';
+  for (const x of (r.porCacador || [])) { const li = el('li'); li.append(el('b', '', x.nome), el('span', '', fmt(x.antes) + ' EXP antes · ' + fmt(x.depois) + ' EXP agora')); ol.append(li); }
+}
+function mostrarAdmin() {
+  const d = adm; if (!d) return;
+  $('aCac').textContent = fmt(d.cacadores.length); $('aTrav').textContent = fmt(d.cacadores.filter(c => c.travado).length);
+  $('aPend').textContent = fmt(d.pendentes.length); $('aAlerta').textContent = fmt(d.cacadores.filter(c => c.hoje >= 6).length);
+  const pb = $('aPendLista'); pb.textContent = '';
+  if (!d.pendentes.length) pb.append(el('div', 'vazio', 'Nenhum desafio esperando aprovação.'));
+  for (const p of d.pendentes) {
+    const li = el('li'); li.append(el('b', '', p.operador), el('span', '', p.titulo), el('small', '', [p.origem, p.data].filter(Boolean).join(' · ')));
+    const ac = el('div', 'eacoes');
+    if (p.print) { const a = el('a', '', 'Ver print'); a.href = p.print; a.target = '_blank'; a.rel = 'noopener'; a.style.color = 'var(--acc)'; a.style.fontWeight = '600'; ac.append(a); }
+    const ok = el('button', 'btn acc'); ok.type = 'button'; ok.append(el('span', '', 'Aprovar'));
+    const no = el('button', 'lnk', 'Recusar'); no.type = 'button';
+    const go = ap => {
+      ok.disabled = no.disabled = true;
+      run('decidirEntrega', [cred, p.id, ap], () => carregarAdmin(ap ? 'Desafio de ' + p.operador + ' aprovado. O bônus entrou e a patente foi liberada.' : 'Desafio de ' + p.operador + ' recusado. O caçador pode tentar de novo enquanto o prazo valer.'),
+        m => { ok.disabled = no.disabled = false; aviso('aMsg', m, 'err'); });
+    };
+    ok.addEventListener('click', () => go(true));
+    no.addEventListener('click', () => { if (no.dataset.ok !== '1') { no.dataset.ok = '1'; no.textContent = 'Clique de novo para recusar'; return; } go(false); });
+    ac.append(ok, no); li.append(ac); pb.append(li);
+  }
+  const tb = $('aCorpo'); tb.textContent = '';
+  if (!d.cacadores.length) { const tr = el('tr'); const td = el('td', 'vazio', 'Nenhum caçador cadastrado.'); td.colSpan = 6; tr.append(td); tb.append(tr); }
+  for (const c of d.cacadores) {
+    const tr = el('tr'); if (c.nome === admSel) tr.className = 'sel';
+    const t1 = el('td'); t1.append(el('b', '', c.nome));
+    const tags = [];
+    if (!c.ativo) tags.push('DESATIVADO'); if (c.comando) tags.push(c.comando === 'FIXO' ? 'COMANDO FIXO' : 'COMANDO'); if (c.hoje >= 6) tags.push('RITMO ALTO'); if (c.alterados) tags.push(c.alterados + ' ALTERADO' + (c.alterados > 1 ? 'S' : ''));
+    for (const x of tags) { t1.append(' '); t1.append(el('span', 'selo' + (/RITMO|DESATIVADO|ALTERADO/.test(x) ? ' mh' : ''), x)); }
+    const t2 = el('td', '', c.rank + ' ' + c.nivel);
+    if (c.travado) t2.append(el('small', '', 'Parado no desafio. Pela EXP seria ' + c.pelaExp + '.'));
+    else if (c.rankDesafio) t2.append(el('small', '', 'Desafio de ' + c.rankDesafio + ' em aberto'));
+    const t5 = el('td', 'num', fmt(c.cacadas)); t5.append(el('small', '', c.semana + ' na semana · ' + c.hoje + ' em 24 h'));
+    const t6 = el('td', '', c.ultimaCacada || '—'); t6.append(el('small', '', 'Último acesso: ' + (c.ultimoAcesso || '—')));
+    tr.append(t1, t2, el('td', 'num', fmt(c.expCiclo)), el('td', 'num', fmt(c.carreira)), t5, t6);
+    tr.addEventListener('click', () => { admSel = c.nome; $('aChave').classList.add('hide'); mostrarAdmin(); $('aFerr').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    tb.append(tr);
+  }
+  const s = $('aSel'), atual = admSel; s.textContent = '';
+  s.append(new Option('Escolha um caçador', ''));
+  for (const c of d.cacadores) s.append(new Option(c.nome + ' · ' + c.rank + ' ' + c.nivel, c.nome));
+  s.value = atual; ferramentasAdm();
+  $('aLimite').value = d.config.limiteSemana;
+  $('aRecalc').textContent = d.config.recalculado ? 'Último recálculo: ' + d.config.recalculado + '.' : 'O EXP deste ciclo ainda não foi recalculado com as regras da v15.';
+  const cv = $('aCurva'); cv.textContent = '';
+  for (const x of d.config.estagios) { const li = el('li'); li.append(el('span', '', x[0]), el('b', '', fmt(x[1]) + ' EXP')); cv.append(li); }
+  const au = $('aAud'); au.textContent = '';
+  if (!d.auditoria.length) au.append(el('div', 'vazio', 'Nada registrado ainda.'));
+  for (const a of d.auditoria) { const li = el('li'); li.append(el('b', '', a.acao), el('span', '', [a.alvo, a.detalhe].filter(Boolean).join(' · ')), el('small', '', a.quem + ' · ' + a.data)); au.append(li); }
+}
+function admCac() { return adm && adm.cacadores.find(x => x.nome === admSel); }
+function ferramentasAdm() {
+  const c = admCac();
+  $('aFerrBox').classList.toggle('hide', !c);
+  if (!c) return;
+  $('aFNome').textContent = c.nome;
+  $('aFInfo').textContent = c.rank + ' ' + c.nivel + ' · ' + fmt(c.carreira) + ' EXP de carreira' +
+    (c.travado ? ' · parado no desafio de ' + c.travado + ' (pela EXP seria ' + c.pelaExp + ')' : '') +
+    (c.desafio ? ' · desafio atual: ' + c.desafio.titulo + (c.desafio.prazo ? ', até ' + c.desafio.prazo : '') : '');
+  for (const id of ['bALiberar', 'bADesCac']) $(id).disabled = !c.rankDesafio;
+  $('bAAtivo').querySelector('span').textContent = c.ativo ? 'Desativar acesso' : 'Reativar acesso';
+  $('bACmd').querySelector('span').textContent = c.comando === 'SIM' ? 'Tirar do comando' : 'Colocar no comando';
+  $('bACmd').disabled = c.comando === 'FIXO';
+}
+/* Ações que mudam algo pedem um segundo clique. */
+function confirmar(b, f) {
+  b.addEventListener('click', () => {
+    const sp = b.querySelector('span') || b;
+    if (b.dataset.ok !== '1') {
+      b.dataset.ok = '1'; b.dataset.txt = sp.textContent; sp.textContent = 'Clique de novo para confirmar';
+      setTimeout(() => { if (b.dataset.ok === '1') { b.dataset.ok = ''; sp.textContent = b.dataset.txt; } }, 5000);
+      return;
+    }
+    b.dataset.ok = ''; sp.textContent = b.dataset.txt; f();
+  });
+}
+$('aSel').addEventListener('change', () => { admSel = $('aSel').value; $('aChave').classList.add('hide'); mostrarAdmin(); });
+confirmar($('bAExp'), () => { const c = admCac(); if (c) acaoAdm('exp', { nome: c.nome, valor: $('aExpVal').value, motivo: $('aMot').value }, $('bAExp')); });
+confirmar($('bALiberar'), () => { const c = admCac(); if (c) acaoAdm('liberar', { nome: c.nome, motivo: $('aMot').value }, $('bALiberar')); });
+confirmar($('bADesCac'), () => { const c = admCac(); if (c) acaoAdm('desafio', { nome: c.nome }, $('bADesCac')); });
+confirmar($('bAChave'), () => { const c = admCac(); if (c) acaoAdm('chave', { nome: c.nome }, $('bAChave')); });
+confirmar($('bAAtivo'), () => { const c = admCac(); if (c) acaoAdm('ativar', { nome: c.nome, ativo: !c.ativo, motivo: $('aMot').value }, $('bAAtivo')); });
+confirmar($('bACmd'), () => { const c = admCac(); if (c) acaoAdm('comando', { nome: c.nome, sim: c.comando !== 'SIM' }, $('bACmd')); });
+$('bAHist').addEventListener('click', () => {
+  const c = admCac(); if (!c) return;
+  const s = $('hOp'); s.textContent = ''; s.append(new Option(c.nome, c.nome)); s.value = c.nome; hist = null; aba('historico');
+});
+confirmar($('bALimite'), () => acaoAdm('limite', { valor: $('aLimite').value }, $('bALimite')));
+$('bARecalc').addEventListener('click', () => acaoAdm('recalcular', { confirmacao: $('aConf').value }, $('bARecalc')));
+confirmar($('bATravas'), () => acaoAdm('travas', {}, $('bATravas')));
 
 /* ---------- BHWK Feed ---------- */
 /* Imagens de reação do pacote da BHWK (64 px). */
@@ -1256,7 +1495,8 @@ function monstros(idTot, idLista, m, vazio) {
 let hist = null;
 function aba(alvo) {
   for (const b of document.querySelectorAll('.abas .btn')) b.setAttribute('aria-selected', String(b.dataset.alvo === alvo));
-  for (const id of ['painel', 'historico', 'missoes', 'feed', 'metricas']) $(id).classList.toggle('hide', alvo !== id);
+  for (const id of ['painel', 'historico', 'missoes', 'feed', 'metricas', 'admin']) $(id).classList.toggle('hide', alvo !== id);
+  if (alvo === 'admin') carregarAdmin();
   if (alvo === 'metricas') carregarMetricas();
   if (alvo === 'historico') carregarHistorico($('hOp').value || (cred && cred.nome));
   if (alvo === 'missoes') carregarMissoes();
@@ -1351,6 +1591,116 @@ function mostrarHistorico() {
 }
 $('hOp').addEventListener('change', () => carregarHistorico($('hOp').value));
 $('hTipo').addEventListener('change', mostrarHistorico);
+
+/* ---------- Livro de crônicas do caçador (PDF montado aqui no navegador) ---------- */
+function baixarLivro() {
+  const b = $('bLivro'), nome = (hist && hist.operador) || (cred && cred.nome);
+  b.disabled = true; aviso('hMsg', 'Montando o livro de crônicas…');
+  run('obterLivro', [cred, nome], d => {
+    Promise.all([carregarLib(JSPDF), imagemDataUrl('rk-papel.jpg'), imagemDataUrl('rk-logo.png'), imagemDataUrl('rk-marca.png')])
+      .then(([_, papel, logo, marca]) => {
+        const r = gerarLivro(d, { papel, logo, marca }); r.doc.save(r.nome);
+        b.disabled = false; aviso('hMsg', 'Pronto: ' + r.nome + ' foi baixado (' + d.cronicas.length + (d.cronicas.length === 1 ? ' crônica' : ' crônicas') + ').', 'ok');
+      })
+      .catch(e => { b.disabled = false; aviso('hMsg', 'Não consegui montar o livro (' + (e && e.message || 'erro') + '). Confira a internet e tente de novo.', 'err'); });
+  }, m => { b.disabled = false; aviso('hMsg', m, 'err'); });
+}
+$('bLivro').addEventListener('click', baixarLivro);
+function gerarLivro(d, img) {
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const W = 210, H = 297, M = 20, R = W - M, TINTA = [26, 26, 26], CINZA = [95, 92, 86], LINHA = [60, 58, 54], LARANJA = [196, 90, 0];
+  const fonte = (estilo, tam, fam) => { doc.setFont(fam || 'courier', estilo); doc.setFontSize(tam); };
+  /* A fonte padrão do PDF não tem a estrela: ela é desenhada no lugar. */
+  const lE = () => doc.getFontSize() * 0.3528 * 0.75;
+  const estrela = (cx, cy, r, c) => {
+    const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; p.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); }
+    doc.setFillColor(...c); doc.lines(p.slice(1).map((q, i) => [q[0] - p[i][0], q[1] - p[i][1]]), p[0][0], p[0][1], [1, 1], 'F', true);
+  };
+  const larg = t => String(t).split('★').reduce((s, x, i) => s + doc.getTextWidth(x) + (i ? lE() : 0), 0);
+  const texto = (t, x, y, al, c) => {
+    t = String(t == null ? '' : t); c = c || TINTA; doc.setTextColor(...c);
+    let x0 = al === 'right' ? x - larg(t) : al === 'center' ? x - larg(t) / 2 : x;
+    t.split('★').forEach((p, i) => { if (i) { const s = lE(); estrela(x0 + s / 2, y - s * 0.42, s * 0.5, c); x0 += s; } doc.text(p, x0, y); x0 += doc.getTextWidth(p); });
+  };
+  /* Quebra de linha que respeita a estrela (medida como uma letra larga). */
+  const PH = String.fromCharCode(1) + 'W';
+  const quebra = (t, w) => doc.splitTextToSize(String(t).split('★').join(PH), w).map(l => l.split(PH).join('★'));
+  const traco = (x1, y1, x2, y2, e, c) => { doc.setDrawColor(...(c || LINHA)); doc.setLineWidth(e || 0.3); doc.line(x1, y1, x2, y2); };
+  let pag = 0, y = 0;
+  function fundo() {
+    pag++;
+    if (img.papel) doc.addImage(img.papel, 'JPEG', 0, 0, W, H, 'papel', 'FAST'); else { doc.setFillColor(242, 237, 226); doc.rect(0, 0, W, H, 'F'); }
+    if (pag > 1) {
+      fonte('bold', 7); texto('BHWK CO. 42nd  —  LIVRO DE CRÔNICAS DE ' + d.operador.toUpperCase(), M, 13, null, CINZA);
+      traco(M, 15.5, R, 15.5, 0.4);
+      fonte('normal', 7); texto(romano(pag), W / 2, H - 10, 'center', CINZA);
+    }
+    y = 26;
+  }
+  function nova() { doc.addPage(); fundo(); }
+  function cabe(h) { if (y + h > H - 20) nova(); }
+  function titulo(t) { cabe(16); fonte('bold', 13); texto(t, M, y); traco(M, y + 2, R, y + 2, 0.5); y += 9; }
+  function par(t, tam, c, fam, estilo, entre) {
+    fonte(estilo || 'normal', tam || 10, fam || 'times');
+    const lh = (tam || 10) * 0.3528 * 1.45;
+    for (const l of quebra(t, R - M)) { cabe(lh); texto(l, M, y, null, c); y += lh; }
+    y += entre == null ? 2.5 : entre;
+  }
+  /* Capa */
+  fundo();
+  if (img.marca) doc.addImage(img.marca, 'PNG', W / 2 - 55, 120, 110, 119, 'marca', 'FAST');
+  if (img.logo) doc.addImage(img.logo, 'PNG', W / 2 - 22, 34, 44, 47.5, 'logo', 'FAST');
+  fonte('bold', 10, 'helvetica'); texto('BLACKHAWK COMPANY  —  42ND BHWK', W / 2, 96, 'center', CINZA);
+  fonte('bold', 30); texto('LIVRO DE CRÔNICAS', W / 2, 116, 'center');
+  traco(M + 20, 122, R - 20, 122, 0.6);
+  fonte('bold', 22); texto(d.operador.toUpperCase(), W / 2, 138, 'center', LARANJA);
+  fonte('bold', 12); texto(d.patente, W / 2, 148, 'center');
+  fonte('normal', 9, 'helvetica'); texto(fmt(d.carreira) + ' EXP de carreira  ·  ' + fmt(d.resumo.cacadas) + (d.resumo.cacadas === 1 ? ' caçada registrada' : ' caçadas registradas'), W / 2, 156, 'center', CINZA);
+  fonte('bold', 11); texto('WRONG SIDE OF HEAVEN', W / 2, 250, 'center');
+  fonte('normal', 7.5, 'helvetica'); texto('Gerado em ' + d.geradoEm + ' pela Central de Caçadas BHWK', W / 2, 258, 'center', CINZA);
+  /* Resumo de carreira */
+  nova(); titulo('RESUMO DE CARREIRA');
+  const r = d.resumo;
+  const campos = [['Patente oficial', d.patente + (d.pelaExp ? ' (pela EXP: ' + d.pelaExp + ', aguardando desafio)' : '')], ['EXP de carreira', fmt(d.carreira)],
+    ['Caçadas registradas', fmt(r.cacadas)], ['Ciclos com caçadas', fmt(r.ciclos)], ['Missões cumpridas', fmt(r.missoes)],
+    ['Caçadas sem nenhuma queda', fmt(r.semQueda)], ['Quedas no total', fmt(r.baixas)], ['Primeira caçada', r.primeira || '—'], ['Caçada mais recente', r.ultima || '—']];
+  for (const [k, v] of campos) { cabe(7); fonte('bold', 9); texto(k.toUpperCase(), M, y, null, CINZA); fonte('normal', 10, 'helvetica'); texto(v, M + 62, y); y += 6.2; }
+  y += 4;
+  const ranking = (t, lista, suf) => {
+    if (!lista.length) return;
+    titulo(t);
+    lista.forEach((x, i) => { cabe(6.5); fonte('bold', 9); texto(romano(i + 1), M, y, null, LARANJA); fonte('normal', 10, 'helvetica'); texto(x.nome, M + 12, y); texto(fmt(x.n) + ' ' + suf(x.n), R, y, 'right', CINZA); y += 6; });
+    y += 4;
+  };
+  ranking('MONSTROS MAIS ABATIDOS', d.monstros, n => n === 1 ? 'abate' : 'abates');
+  ranking('ARMAS MAIS USADAS', d.armas, n => n === 1 ? 'caçada' : 'caçadas');
+  ranking('TERRITÓRIOS MAIS VISITADOS', d.locais, n => n === 1 ? 'caçada' : 'caçadas');
+  if (d.notas.length) { titulo('NOTAS'); par(d.notas.map(x => x.nome + ': ' + x.n).join('   ·   '), 10, TINTA, 'helvetica'); y += 2; }
+  if (d.promocoes.length) {
+    titulo('PROMOÇÕES');
+    for (const p of d.promocoes) { cabe(6.5); fonte('normal', 9, 'helvetica'); texto(p.data, M, y, null, CINZA); texto(p.de + '  >  ' + p.para, M + 26, y); y += 6; }
+  }
+  /* Crônicas */
+  nova(); titulo('AS CRÔNICAS');
+  if (!d.cronicas.length) par('Nenhuma crônica registrada ainda. As crônicas são escritas pela Central a cada relatório enviado pelo site.', 10, CINZA, 'helvetica');
+  if (d.semCronica) par(d.semCronica + (d.semCronica === 1 ? ' caçada antiga, enviada antes das crônicas existirem na Central, não tem texto' : ' caçadas antigas, enviadas antes das crônicas existirem na Central, não têm texto') + ' e ficou de fora deste livro.', 8.5, CINZA, 'helvetica');
+  d.cronicas.forEach((c, i) => {
+    cabe(34);
+    y += 3;
+    fonte('bold', 11); texto('CAPÍTULO ' + romano(i + 1), M, y, null, LARANJA);
+    fonte('bold', 9); texto(c.data + '  ·  Ciclo ' + romano(c.ciclo), R, y, 'right', CINZA); y += 5.5;
+    fonte('bold', 12); texto(('Caçada #' + c.numero + (c.titulo ? ' — ' + c.titulo : '')).slice(0, 70), M, y); y += 5;
+    fonte('normal', 8.5, 'helvetica'); for (const l of quebra([c.jogo, c.local, c.alvo, fmt(c.exp) + ' EXP', c.nota ? 'Nota ' + c.nota : ''].filter(Boolean).join('  ·  '), R - M)) { texto(l, M, y, null, CINZA); y += 4; }
+    traco(M, y, M + 30, y, 0.4, LARANJA); y += 5;
+    const blocos = String(c.texto || '').split('\n\n');
+    blocos.forEach((bl, j) => {
+      if (j === 0 && /^REGISTRO DA GUILDA/.test(bl)) { const ls = bl.split('\n').slice(1).filter(Boolean); if (ls.length) par(ls.join('  ·  '), 9, CINZA, 'helvetica', 'italic', 3); return; }
+      par(bl.split('\n').join(' '), 10.5, TINTA, 'times', 'normal', 3);
+    });
+    y += 4;
+  });
+  return { doc: doc, nome: 'BHWK-Livro-de-Cronicas-' + d.operador.replace(/[^A-Za-z0-9]+/g, '-') + '-' + d.arquivoData + '.pdf' };
+}
 
 /* ---------- ranking em PDF (só o comando), no modelo dos relatórios de caçada ---------- */
 const JSPDF = 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
