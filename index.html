@@ -338,6 +338,26 @@ body.admin #feed .feedw>.box:first-child{display:none}
 .mabas .btn[aria-selected="false"]::before{content:"";position:absolute;inset:2px;background:var(--bg);clip-path:inherit;z-index:0}
 .mabas .btn>*{position:relative;z-index:1}
 .mdica{margin:8px 0 0;font-size:14px;opacity:.75}
+.fabas{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.fabas .btn{min-height:38px;font-size:18px;padding:8px 22px}
+.fabas .btn[aria-selected="false"]{color:var(--ink);background:var(--line)}
+.fabas .btn[aria-selected="false"]::before{content:"";position:absolute;inset:2px;background:var(--bg);clip-path:inherit;z-index:0}
+.fabas .btn>*{position:relative;z-index:1}
+.fdica{margin:14px 0 10px;font-size:14px;opacity:.8}
+.tabela tr.eu td{background:rgba(249,115,0,.12)}
+.tabela tr.eu td:first-child{border-left:3px solid var(--acc)}
+.tabela tr.topo td{border-top:1.5px solid var(--line)}
+.fniveis{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.farmas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.farma{border:1px solid var(--line);padding:12px 14px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center}
+.farma img{width:44px;height:44px;object-fit:contain;grid-row:span 3}
+.farma b{font:400 20px/1.1 "Bebas Neue",sans-serif;letter-spacing:.04em}
+.farma .nv{font:600 11px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.farma .barra{height:5px;background:rgba(226,216,199,.15)}
+.farma .barra i{display:block;height:100%;background:var(--acc)}
+.farma small{grid-column:2;font-size:12px;opacity:.75}
+#ferTexto{width:100%;min-height:170px}
+.fnrod{display:flex;justify-content:space-between;margin-top:6px;opacity:.75}
 </style>
 </head>
 <body>
@@ -417,6 +437,7 @@ body.admin #feed .feedw>.box:first-child{display:none}
   <button class="btn" role="tab" id="tPainel" aria-selected="true" data-alvo="painel"><span>Painel</span></button>
   <button class="btn" role="tab" id="tHist" aria-selected="false" data-alvo="historico"><span>Histórico</span></button>
   <button class="btn" role="tab" id="tMis" aria-selected="false" data-alvo="missoes"><span>Missões</span></button>
+  <button class="btn" role="tab" id="tFer" aria-selected="false" data-alvo="ferramentas"><span>Ferramentas</span></button>
   <button class="btn" role="tab" id="tFeed" aria-selected="false" data-alvo="feed"><span>BHWK Feed</span></button>
   <button class="btn" role="tab" id="tMet" aria-selected="false" data-alvo="metricas"><span>Métricas</span></button>
   <button class="btn hide" role="tab" id="tAdm" aria-selected="false" data-alvo="admin"><span>Admin</span></button>
@@ -573,6 +594,43 @@ body.admin #feed .feedw>.box:first-child{display:none}
   <h2 class="sec">Encerradas</h2>
   <div class="mcards" id="mFim"></div>
  </div>
+</div></main>
+<main id="ferramentas" class="hide"><div class="wrap">
+ <div class="fabas" role="tablist" aria-label="Ferramentas">
+  <button class="btn" type="button" role="tab" data-fer="patentes" aria-selected="true"><span>Patentes</span></button>
+  <button class="btn" type="button" role="tab" data-fer="monstros" aria-selected="false"><span>Monstros e EXP</span></button>
+  <button class="btn" type="button" role="tab" data-fer="armas" aria-selected="false"><span>Nível por arma</span></button>
+  <button class="btn" type="button" role="tab" data-fer="notas" aria-selected="false"><span>Anotações de caça</span></button>
+ </div>
+ <div class="msg" id="ferMsg" role="status"></div>
+ <section class="box" id="ferPat">
+  <span class="tag"><svg class="i"><use href="#i-patente"/></svg>Tabela de patentes</span>
+  <p class="fdica" id="ferPos"></p>
+  <div class="tabela"><table><thead><tr><th>Patente</th><th>Nível</th><th class="num">EXP de carreira</th><th class="num">Degrau</th><th>Para passar deste degrau</th></tr></thead><tbody id="ferPatCorpo"></tbody></table></div>
+ </section>
+ <section class="box hide" id="ferMon">
+  <span class="tag"><svg class="i"><use href="#i-mira"/></svg>Monstros e EXP</span>
+  <div class="filtros">
+   <div><label for="ferJogo">Jogo</label><select id="ferJogo"><option value="MH WILDS">MH Wilds</option><option value="MH WORLD">MH World</option></select></div>
+   <div><label for="ferBusca">Buscar monstro</label><input id="ferBusca" placeholder="Ex.: Rathalos" autocomplete="off"></div>
+  </div>
+  <p class="fdica">EXP do monstro em caçada solo, no rank mais baixo e no mais alto em que ele aparece. A caçada completa ainda soma local, classificação, porte e nível da caçada.</p>
+  <div class="tabela"><table><thead><tr><th>Monstro</th><th>Rank mais baixo</th><th class="num">EXP</th><th>Rank mais alto</th><th class="num">EXP</th></tr></thead><tbody id="ferMonCorpo"></tbody></table></div>
+ </section>
+ <section class="box hide" id="ferArm">
+  <span class="tag"><svg class="i"><use href="#i-municao"/></svg>Nível por arma</span>
+  <p class="fdica" id="ferArmDica">Conta as caçadas registradas com cada arma, em todos os ciclos. Relatórios marcados como alterados não contam.</p>
+  <div class="fniveis" id="ferNiveis"></div>
+  <div class="farmas" id="ferArmas"></div>
+ </section>
+ <section class="box hide" id="ferNot">
+  <span class="tag"><svg class="i"><use href="#i-relatorio"/></svg>Anotações de caça</span>
+  <p class="fdica">Seu bloco de notas de caça. Só você vê o que está escrito aqui.</p>
+  <textarea id="ferTexto" maxlength="500" rows="8" placeholder="Ex.: Zinogre cai fácil com Martelo na cabeça. Levar Antídoto para o Pukei-Pukei."></textarea>
+  <div class="fnrod"><small id="ferConta">0 / 500</small><small id="ferQuando"></small></div>
+  <button class="btn acc" id="bFerSalvar" type="button" style="margin-top:12px"><span>Salvar anotação</span></button>
+  <div class="msg" id="ferNotMsg" role="status"></div>
+ </section>
 </div></main>
 <main id="metricas" class="hide"><div class="wrap metgrid">
  <div class="col">
@@ -904,7 +962,7 @@ function sair() {
   $('tAdm').classList.add('hide'); $('relBox').classList.remove('hide'); document.body.classList.remove('admin'); adm = null; admSel = '';
   $('app').classList.add('hide'); $('login').classList.remove('hide'); $('lChave').value = '';
   clearInterval(feedTimer); opcoesMis = null; for (const s of ['mLocal','mAlvo','mClassif','mPorte','mNivel','mModal']) $(s).textContent = ''; resetAlvos();
-  hist = null; metricas = null; $('cmdBox').classList.add('hide'); $('hOp').textContent = ''; $('hOpBox').classList.add('hide'); $('hCorpo').textContent = ''; aba('painel');
+  hist = null; metricas = null; ferDados = null; $('ferTexto').value = ''; delete $('ferTexto').dataset.carregado; $('cmdBox').classList.add('hide'); $('hOp').textContent = ''; $('hOpBox').classList.add('hide'); $('hCorpo').textContent = ''; aba('painel');
 }
 $('bSair').addEventListener('click', sair);
 
@@ -1495,7 +1553,8 @@ function monstros(idTot, idLista, m, vazio) {
 let hist = null;
 function aba(alvo) {
   for (const b of document.querySelectorAll('.abas .btn')) b.setAttribute('aria-selected', String(b.dataset.alvo === alvo));
-  for (const id of ['painel', 'historico', 'missoes', 'feed', 'metricas', 'admin']) $(id).classList.toggle('hide', alvo !== id);
+  for (const id of ['painel', 'historico', 'missoes', 'ferramentas', 'feed', 'metricas', 'admin']) $(id).classList.toggle('hide', alvo !== id);
+  if (alvo === 'ferramentas') carregarFerramentas();
   if (alvo === 'admin') carregarAdmin();
   if (alvo === 'metricas') carregarMetricas();
   if (alvo === 'historico') carregarHistorico($('hOp').value || (cred && cred.nome));
@@ -1702,6 +1761,70 @@ function gerarLivro(d, img) {
   return { doc: doc, nome: 'BHWK-Livro-de-Cronicas-' + d.operador.replace(/[^A-Za-z0-9]+/g, '-') + '-' + d.arquivoData + '.pdf' };
 }
 
+/* ---------- ferramentas dos caçadores ---------- */
+let ferDados = null, ferAba = 'patentes';
+function carregarFerramentas() {
+  if (!ferDados) aviso('ferMsg', 'Carregando…');
+  run('obterFerramentas', [cred], d => { ferDados = d; limpa('ferMsg'); desenharFerramentas(); }, e => aviso('ferMsg', e, 'err'));
+}
+function celula(tr, txt, cls) { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = txt; tr.append(td); return td; }
+function desenharFerramentas() {
+  for (const b of document.querySelectorAll('.fabas .btn')) b.setAttribute('aria-selected', String(b.dataset.fer === ferAba));
+  const d = ferDados, pessoal = !!(d && d.minha);
+  for (const b of document.querySelectorAll('.fabas .btn')) if (b.dataset.fer === 'armas' || b.dataset.fer === 'notas') b.classList.toggle('hide', !!d && !pessoal);
+  if (d && !pessoal && (ferAba === 'armas' || ferAba === 'notas')) ferAba = 'patentes';
+  for (const b of document.querySelectorAll('.fabas .btn')) b.setAttribute('aria-selected', String(b.dataset.fer === ferAba));
+  $('ferPat').classList.toggle('hide', ferAba !== 'patentes'); $('ferMon').classList.toggle('hide', ferAba !== 'monstros');
+  $('ferArm').classList.toggle('hide', ferAba !== 'armas'); $('ferNot').classList.toggle('hide', ferAba !== 'notas');
+  if (!d) return;
+  if (ferAba === 'patentes') {
+    const eu = d.minha, corpo = $('ferPatCorpo'); corpo.textContent = '';
+    $('ferPos').textContent = eu ? ('Você está em ' + eu.rank + ' ' + eu.nivel + ', com ' + fmt(eu.carreira) + ' EXP de carreira.' +
+      (eu.travado ? ' A patente está parada no ★ até o comando aprovar o seu Desafio de Promoção.' : eu.prox ? ' Faltam ' + fmt(Math.max(0, eu.prox.min - eu.carreira)) + ' EXP para ' + eu.prox.rank + ' ' + eu.prox.nivel + '.' : ''))
+      : 'A EXP de carreira soma todos os ciclos. No ★ de cada patente, a subida para até o comando aprovar o Desafio de Promoção.';
+    d.patentes.forEach((p, i) => {
+      const tr = document.createElement('tr');
+      if (eu && eu.idx === i) tr.className = 'eu'; else if (i && p.rank !== d.patentes[i - 1].rank) tr.className = 'topo';
+      celula(tr, p.rank); celula(tr, p.nivel); celula(tr, fmt(p.min), 'num'); celula(tr, i ? '+' + fmt(p.min - d.patentes[i - 1].min) : '—', 'num');
+      celula(tr, p.desafio ? 'EXP e Desafio de Promoção aprovado pelo comando' : (i === d.patentes.length - 1 ? 'Topo da carreira' : 'EXP de carreira'));
+      corpo.append(tr);
+    });
+  } else if (ferAba === 'armas') {
+    const nv = $('ferNiveis'); nv.textContent = '';
+    d.nivelArma.forEach((x, i) => { const s = document.createElement('span'); s.className = 'selo'; const p = d.nivelArma[i + 1];
+      s.textContent = romano(i + 1) + '. ' + x[0] + ': ' + x[1] + (p ? ' a ' + (p[1] - 1) : ' ou mais') + ' caçadas'; nv.append(s); });
+    const box = $('ferArmas'); box.textContent = '';
+    for (const a of d.armas) {
+      const c = document.createElement('div'); c.className = 'farma';
+      const im = document.createElement('img'); im.alt = ''; const src = imgArma(a.arma); if (src) im.src = src; c.append(im);
+      const t = document.createElement('b'); t.textContent = a.arma; c.append(t);
+      const n = document.createElement('span'); n.className = 'nv'; n.textContent = romano(a.idx + 1) + ' · ' + a.nivel; c.append(n);
+      const br = document.createElement('div'); br.className = 'barra'; const bi = document.createElement('i');
+      bi.style.width = (a.prox ? Math.min(100, Math.round((a.cacadas - a.base) / (a.prox.min - a.base) * 100)) : 100) + '%'; br.append(bi); c.append(br);
+      const sm = document.createElement('small'); sm.textContent = a.cacadas + (a.cacadas === 1 ? ' caçada' : ' caçadas') + (a.prox ? ' · faltam ' + (a.prox.min - a.cacadas) + ' para ' + a.prox.nivel : ' · nível máximo'); c.append(sm);
+      box.append(c);
+    }
+  } else if (ferAba === 'notas') {
+    if (!$('ferTexto').dataset.carregado) { $('ferTexto').value = d.anotacao.texto; $('ferTexto').dataset.carregado = '1'; }
+    $('ferQuando').textContent = d.anotacao.quando ? 'Salva em ' + d.anotacao.quando : 'Ainda não salva';
+    contarNota();
+  } else {
+    const busca = $('ferBusca').value.trim().toLowerCase(), corpo = $('ferMonCorpo'); corpo.textContent = '';
+    const lista = (d.monstros[$('ferJogo').value] || []).filter(m => !busca || m.nome.toLowerCase().indexOf(busca) >= 0);
+    if (!lista.length) { const tr = document.createElement('tr'); celula(tr, 'Nenhum monstro encontrado.').colSpan = 5; corpo.append(tr); }
+    for (const m of lista) { const tr = document.createElement('tr'); celula(tr, m.nome); celula(tr, m.baixo.rank); celula(tr, fmt(m.baixo.exp), 'num'); celula(tr, m.alto.rank); celula(tr, fmt(m.alto.exp), 'num'); corpo.append(tr); }
+  }
+}
+for (const b of document.querySelectorAll('.fabas .btn')) b.addEventListener('click', () => { ferAba = b.dataset.fer; desenharFerramentas(); });
+$('ferJogo').addEventListener('change', desenharFerramentas);
+$('ferBusca').addEventListener('input', desenharFerramentas);
+function contarNota() { $('ferConta').textContent = $('ferTexto').value.length + ' / 500'; }
+$('ferTexto').addEventListener('input', contarNota);
+$('bFerSalvar').addEventListener('click', () => {
+  const b = $('bFerSalvar'); b.disabled = true; aviso('ferNotMsg', 'Salvando…');
+  run('salvarAnotacao', [cred, $('ferTexto').value], a => { b.disabled = false; if (ferDados) ferDados.anotacao = a; $('ferQuando').textContent = 'Salva em ' + a.quando; aviso('ferNotMsg', 'Anotação salva.', 'ok'); },
+    e => { b.disabled = false; aviso('ferNotMsg', e, 'err'); });
+});
 /* ---------- ranking em PDF (só o comando), no modelo dos relatórios de caçada ---------- */
 const JSPDF = 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
 const IMG_BASE = /github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'img/' : 'https://otto-http.github.io/bhwk42/img/';
